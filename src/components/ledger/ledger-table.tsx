@@ -73,8 +73,8 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
   }, [filteredTransactions, currentPage, pageSize]);
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="flex-col md:flex-row md:items-center justify-between gap-3">
+    <Card className="h-full flex flex-col min-h-0 p-4">
+      <CardHeader className="shrink-0 flex-col md:flex-row md:items-center justify-between gap-2 pb-2.5 mb-2.5">
         <div>
           <CardTitle className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-slate-400" />
@@ -102,7 +102,7 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
       </CardHeader>
 
       {/* Filter Row */}
-      <div className="flex flex-wrap items-center gap-2 pb-3 mb-2 border-b border-slate-800/80 text-xs">
+      <div className="shrink-0 flex flex-wrap items-center gap-2 pb-2.5 mb-2 border-b border-slate-800/80 text-xs">
         {/* Type pills */}
         <div className="flex items-center bg-slate-950 border border-slate-800 p-0.5 rounded-md">
           {(['all', 'expense', 'income', 'transfer'] as const).map((mode) => (
@@ -172,13 +172,13 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
 
       {/* Ledger Table */}
       {paginatedTransactions.length === 0 ? (
-        <div className="py-12 text-center text-slate-500 text-xs">
+        <div className="flex-1 flex items-center justify-center py-8 text-center text-slate-500 text-xs">
           No transactions match your current search or filter criteria.
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="flex-1 min-h-0 overflow-auto pr-1">
           <table className="w-full text-left text-xs">
-            <thead>
+            <thead className="sticky top-0 bg-slate-900 z-10">
               <tr className="border-b border-slate-800 text-slate-400 font-medium">
                 <th className="pb-2 font-medium">Date</th>
                 <th className="pb-2 font-medium">Note / Merchant</th>
@@ -238,7 +238,7 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-3 mt-2 border-t border-slate-800/80 text-xs text-slate-400">
+        <div className="shrink-0 flex items-center justify-between pt-2.5 mt-2 border-t border-slate-800/80 text-xs text-slate-400">
           <div>
             Page <span className="font-semibold text-slate-200">{currentPage}</span> of{' '}
             <span className="font-semibold text-slate-200">{totalPages}</span>

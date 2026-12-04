@@ -55,7 +55,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className={`${isEmpty ? 'min-h-screen' : 'min-h-screen lg:h-screen lg:overflow-hidden'} bg-slate-950 text-slate-100 flex flex-col font-sans`}>
       {/* Global Minimal Top Bar */}
       <Header
         onOpenDriveModal={() => setIsDriveModalOpen(true)}
@@ -64,7 +64,7 @@ export function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 ${isEmpty ? 'py-6 space-y-6' : 'py-4 flex flex-col min-h-0'}`}>
         {isEmpty ? (
           /* Empty State Hero */
           <div className="max-w-2xl mx-auto py-12 text-center space-y-6">
@@ -142,17 +142,17 @@ export function App() {
             </div>
           </div>
         ) : (
-          /* Active Dashboard View */
-          <div className="space-y-6 animate-in fade-in duration-200">
+          /* Active Dashboard View — Single Viewport */
+          <div className="flex-1 min-h-0 flex flex-col gap-4 animate-in fade-in duration-200">
             {/* Dashboard Toolbar: Month Filter & Budget Controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="relative flex items-center">
                   <Calendar className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
                   <select
                     value={activeMonth}
                     onChange={(e) => setActiveMonth(e.target.value)}
-                    className="pl-9 pr-8 py-2 text-sm font-semibold text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-600 appearance-none cursor-pointer shadow-xs"
+                    className="pl-9 pr-8 py-1.5 text-sm font-semibold text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-600 appearance-none cursor-pointer shadow-xs"
                   >
                     {availableMonths.map((ym) => (
                       <option key={ym} value={ym}>
@@ -182,47 +182,53 @@ export function App() {
             </div>
 
             {/* Top KPI Metrics Strip */}
-            <KpiStrip
-              cashFlow={cashFlow}
-              burnRate={burnRate}
-              onEditBudget={() => setIsBudgetModalOpen(true)}
-            />
+            <div className="shrink-0">
+              <KpiStrip
+                cashFlow={cashFlow}
+                burnRate={burnRate}
+                onEditBudget={() => setIsBudgetModalOpen(true)}
+              />
+            </div>
 
-            {/* Charts Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Cumulative Spend Trajectory (7 cols) */}
-              <div className="lg:col-span-7">
-                <TrajectoryChart
-                  data={trajectory}
-                  totalBudget={burnRate.totalBudget}
-                />
+            {/* Main Single-Page Grid */}
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Left Column: Trajectory + Scrollable Ledger (7 cols) */}
+              <div className="lg:col-span-7 flex flex-col gap-4 min-h-0">
+                <div className="shrink-0">
+                  <TrajectoryChart
+                    data={trajectory}
+                    totalBudget={burnRate.totalBudget}
+                  />
+                </div>
+                <div className="flex-1 min-h-[320px] lg:min-h-0">
+                  <LedgerTable transactions={monthTransactions} />
+                </div>
               </div>
 
-              {/* Category & Subcategory Drilldown (5 cols) */}
-              <div className="lg:col-span-5">
+              {/* Right Column: Scrollable Category Breakdown (5 cols) */}
+              <div className="lg:col-span-5 min-h-[320px] lg:min-h-0">
                 <CategoryBreakdown categories={categoryTree} />
               </div>
             </div>
-
-            {/* Searchable Transaction Ledger */}
-            <LedgerTable transactions={monthTransactions} />
           </div>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-950 py-6 mt-12 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div>
-            <span className="font-semibold text-slate-300">mm-analytics</span> • Open-source, client-side financial intelligence
+      {/* Footer (Landing only so dashboard fits one screen) */}
+      {isEmpty && (
+        <footer className="border-t border-slate-800 bg-slate-950 py-6 mt-12 text-center text-xs text-slate-500">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>
+              <span className="font-semibold text-slate-300">mm-analytics</span> • Open-source, client-side financial intelligence
+            </div>
+            <div className="flex items-center gap-4 text-slate-500">
+              <span>Transfer Isolation Active</span>
+              <span>•</span>
+              <span>IndexedDB Tier-1 Active</span>
+            </div>
           </div>
-          <div className="flex items-center gap-4 text-slate-500">
-            <span>Transfer Isolation Active</span>
-            <span>•</span>
-            <span>IndexedDB Tier-1 Active</span>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Modals */}
       <BudgetModal

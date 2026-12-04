@@ -47,7 +47,7 @@ export function KpiStrip({ cashFlow, burnRate, onEditBudget }: KpiStripProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. True Income */}
-      <Card className="flex flex-col justify-between">
+      <Card className="flex flex-col justify-between p-4">
         <div>
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wider">
             <span>True Income</span>
@@ -70,7 +70,7 @@ export function KpiStrip({ cashFlow, burnRate, onEditBudget }: KpiStripProps) {
       </Card>
 
       {/* 2. True Expenses */}
-      <Card className="flex flex-col justify-between">
+      <Card className="flex flex-col justify-between p-4">
         <div>
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wider">
             <span>True Expenses</span>
@@ -91,7 +91,7 @@ export function KpiStrip({ cashFlow, burnRate, onEditBudget }: KpiStripProps) {
       </Card>
 
       {/* 3. Net Savings Rate */}
-      <Card className="flex flex-col justify-between">
+      <Card className="flex flex-col justify-between p-4">
         <div>
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wider">
             <span>Net Savings Rate</span>
@@ -114,7 +114,7 @@ export function KpiStrip({ cashFlow, burnRate, onEditBudget }: KpiStripProps) {
       {/* 4. Monthly Budget Pacing */}
       <Card
         onClick={onEditBudget}
-        className="flex flex-col justify-between cursor-pointer group hover:border-slate-700"
+        className="flex flex-col justify-between p-4 cursor-pointer group hover:border-slate-700"
       >
         <div>
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wider">

@@ -25,7 +25,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
 
   if (!categories || categories.length === 0) {
     return (
-      <Card className="flex flex-col items-center justify-center py-8 text-center">
+      <Card className="h-full flex flex-col items-center justify-center py-8 text-center">
         <Layers className="w-8 h-8 text-slate-600 mb-2" />
         <p className="text-sm font-medium text-slate-400">No expense records found for this period</p>
       </Card>
@@ -33,8 +33,8 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
   }
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
+    <Card className="h-full flex flex-col min-h-0 p-4">
+      <CardHeader className="shrink-0 pb-2.5 mb-2.5">
         <div>
           <CardTitle className="flex items-center gap-2">
             <PieChart className="w-4 h-4 text-slate-400" />
@@ -49,7 +49,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
         </div>
       </CardHeader>
 
-      <div className="space-y-3 pt-1">
+      <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2.5">
         {categories.map((cat) => {
           const isExpanded = expandedCategories.has(cat.category);
 
