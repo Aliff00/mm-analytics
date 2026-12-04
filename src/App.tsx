@@ -305,8 +305,8 @@ export function App() {
 
             {/* Main Single-Page Layout */}
             <div className="flex-1 min-h-0 flex flex-col gap-3.5">
-              {/* Middle Row: Trajectory Chart (7 cols) + Category Breakdown (5 cols) */}
-              <div className="flex-1 min-h-[260px] grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+              {/* Middle Row: Trajectory Chart (7 cols) + Category Breakdown (5 cols) — 50% */}
+              <div className="flex-1 min-h-[220px] grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                 <div className="lg:col-span-7 min-h-[240px] lg:min-h-0 lg:h-full">
                   <TrajectoryChart
                     data={filteredTrajectory}
@@ -326,8 +326,8 @@ export function App() {
                 </div>
               </div>
 
-              {/* Bottom Row: Compact Full-Width Scrollable Transactions */}
-              <div className="shrink-0 h-[235px]">
+              {/* Bottom Row: Full-Width Scrollable Transactions — 50% */}
+              <div className="flex-1 min-h-[220px]">
                 <LedgerTable
                   transactions={monthTransactions}
                   selectedCategory={selectedCategory}
