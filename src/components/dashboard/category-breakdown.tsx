@@ -206,17 +206,29 @@ export function CategoryBreakdown({
             <BarChart
               data={chartData}
               layout="vertical"
-              margin={{ top: 4, right: 102, left: 2, bottom: 4 }}
+              margin={{ top: 4, right: 112, left: 4, bottom: 4 }}
               barCategoryGap="24%"
             >
               <XAxis type="number" hide />
               <YAxis
                 type="category"
                 dataKey="label"
-                width={126}
+                width={128}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: '#e2e8f0', fontSize: 11, fontWeight: 500 }}
+                tick={({ x, y, payload }) => (
+                  <text
+                    x={x}
+                    y={y}
+                    dy={4}
+                    textAnchor="end"
+                    fill="#e2e8f0"
+                    fontSize={11}
+                    fontWeight={500}
+                  >
+                    {payload.value}
+                  </text>
+                )}
               />
               <Tooltip
                 content={<CustomTooltip />}
@@ -247,11 +259,17 @@ export function CategoryBreakdown({
                 })}
                 <LabelList
                   dataKey="valueLabel"
-                  position="right"
-                  fill="#cbd5e1"
-                  fontSize={10}
-                  offset={8}
-                  className="font-mono"
+                  content={({ x, y, width, height, value }: any) => (
+                    <text
+                      x={(Number(x) || 0) + (Number(width) || 0) + 8}
+                      y={(Number(y) || 0) + (Number(height) || 0) / 2 + 3.5}
+                      fill="#cbd5e1"
+                      fontSize={10}
+                      fontFamily="JetBrains Mono, ui-monospace, monospace"
+                    >
+                      {value}
+                    </text>
+                  )}
                 />
               </Bar>
             </BarChart>

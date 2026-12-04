@@ -108,7 +108,7 @@ export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryCh
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}
-            margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+            margin={{ top: 10, right: 14, left: 4, bottom: 0 }}
           >
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#1e293b" />
             <XAxis
@@ -120,11 +120,24 @@ export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryCh
               tickFormatter={(v) => `D${v}`}
             />
             <YAxis
+              width={60}
               stroke="#94a3b8"
               fontSize={11}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(v) => formatCompactCurrency(v)}
+              tick={({ x, y, payload }) => (
+                <text
+                  x={x}
+                  y={y}
+                  dy={4}
+                  textAnchor="end"
+                  fill="#94a3b8"
+                  fontSize={11}
+                  fontFamily="JetBrains Mono, ui-monospace, monospace"
+                >
+                  {formatCompactCurrency(payload.value)}
+                </text>
+              )}
             />
             <Tooltip content={<CustomTooltip />} />
 

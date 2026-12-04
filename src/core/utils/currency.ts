@@ -13,13 +13,15 @@ export function formatCurrency(amount: number, currency: string = 'MYR'): string
 }
 
 export function formatCompactCurrency(amount: number): string {
-  if (Math.abs(amount) >= 1000000) {
-    return `RM ${(amount / 1000000).toFixed(1)}M`;
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? '-' : '';
+  if (abs >= 1000000) {
+    return `${sign}RM\u00A0${(abs / 1000000).toFixed(1)}M`;
   }
-  if (Math.abs(amount) >= 1000) {
-    return `RM ${(amount / 1000).toFixed(1)}k`;
+  if (abs >= 1000) {
+    return `${sign}RM\u00A0${(abs / 1000).toFixed(1)}k`;
   }
-  return formatCurrency(amount);
+  return `${sign}RM\u00A0${Math.round(abs)}`;
 }
 
 /**
