@@ -29,7 +29,28 @@ interface BarDatum {
   percentage: number;
   count: number;
   valueLabel: string;
+  color: string;
 }
+
+const CATEGORY_PALETTE = [
+  '#38bdf8', // sky-400
+  '#818cf8', // indigo-400
+  '#34d399', // emerald-400
+  '#fbbf24', // amber-400
+  '#f472b6', // pink-400
+  '#a78bfa', // violet-400
+  '#2dd4bf', // teal-400
+  '#fb7185', // rose-400
+];
+
+const SUBCATEGORY_PALETTE = [
+  '#818cf8', // indigo-400
+  '#38bdf8', // sky-400
+  '#a78bfa', // violet-400
+  '#2dd4bf', // teal-400
+  '#60a5fa', // blue-400
+  '#c084fc', // purple-400
+];
 
 export function CategoryBreakdown({
   categories,
@@ -47,17 +68,18 @@ export function CategoryBreakdown({
 
   const chartData: BarDatum[] = useMemo(() => {
     if (activeParent) {
-      return activeParent.subcategories.map((sub) => ({
+      return activeParent.subcategories.map((sub, idx) => ({
         name: sub.name,
         label: sub.name.length > 18 ? `${sub.name.slice(0, 17)}…` : sub.name,
         amount: sub.amount,
         percentage: sub.percentage,
         count: sub.count,
-        valueLabel: `${formatCompactCurrency(sub.amount)} (${sub.percentage}%)`,
+        valueLabel: `${formatCompactCurrency(sub.amount)} · ${sub.percentage}%`,
+        color: SUBCATEGORY_PALETTE[idx % SUBCATEGORY_PALETTE.length],
       }));
     }
 
-    return categories.map((cat) => {
+    return categories.map((cat, idx) => {
       const prefix = cat.categoryEmoji ? `${cat.categoryEmoji} ` : '';
       const rawLabel = `${prefix}${cat.category}`;
       return {
@@ -66,7 +88,8 @@ export function CategoryBreakdown({
         amount: cat.amount,
         percentage: cat.percentage,
         count: cat.count,
-        valueLabel: `${formatCompactCurrency(cat.amount)} (${cat.percentage}%)`,
+        valueLabel: `${formatCompactCurrency(cat.amount)} · ${cat.percentage}%`,
+        color: CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length],
       };
     });
   }, [categories, activeParent]);
@@ -89,11 +112,17 @@ export function CategoryBreakdown({
     if (active && payload && payload.length) {
       const item: BarDatum = payload[0].payload;
       return (
-        <div className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 shadow-xl text-xs space-y-1 min-w-[170px]">
-          <div className="font-semibold text-slate-100">{item.name}</div>
+        <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-lg p-3 shadow-2xl text-xs space-y-1.5 min-w-[185px]">
+          <div className="flex items-center gap-2 font-semibold text-slate-100">
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0"
+              style={{ backgroundColor: item.color }}
+            />
+            <span className="truncate">{item.name}</span>
+          </div>
           <div className="flex items-center justify-between text-slate-300">
             <span>Spend:</span>
-            <span className="font-mono font-medium text-slate-100">
+            <span className="font-mono font-semibold text-slate-100">
               {formatCurrency(item.amount)}
             </span>
           </div>
@@ -101,8 +130,8 @@ export function CategoryBreakdown({
             <span>Share:</span>
             <span className="font-mono">{item.percentage}% ({item.count} items)</span>
           </div>
-          <div className="text-[10px] text-indigo-400 pt-0.5 border-t border-slate-800">
-            {isDrilledDown ? 'Click to filter ledger' : 'Click to drill down & filter'}
+          <div className="text-[10px] text-sky-400 pt-1 border-t border-slate-800">
+            {isDrilledDown ? 'Click bar to filter ledger' : 'Click bar to drill down & filter'}
           </div>
         </div>
       );
@@ -119,7 +148,7 @@ export function CategoryBreakdown({
     );
   }
 
-  const chartHeight = Math.max(150, chartData.length * 32);
+  const chartHeight = Math.max(150, chartData.length * 34);
 
   return (
     <Card className="h-full flex flex-col min-h-0 p-4">
@@ -142,7 +171,7 @@ export function CategoryBreakdown({
             </div>
           ) : (
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-slate-400" />
+              <BarChart3 className="w-4 h-4 text-sky-400" />
               Category Spend
             </CardTitle>
           )}
@@ -177,8 +206,8 @@ export function CategoryBreakdown({
             <BarChart
               data={chartData}
               layout="vertical"
-              margin={{ top: 2, right: 98, left: 2, bottom: 2 }}
-              barCategoryGap="22%"
+              margin={{ top: 4, right: 102, left: 2, bottom: 4 }}
+              barCategoryGap="24%"
             >
               <XAxis type="number" hide />
               <YAxis
@@ -187,15 +216,17 @@ export function CategoryBreakdown({
                 width={126}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: '#cbd5e1', fontSize: 11 }}
+                tick={{ fill: '#e2e8f0', fontSize: 11, fontWeight: 500 }}
               />
               <Tooltip
                 content={<CustomTooltip />}
-                cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                cursor={{ fill: 'rgba(148, 163, 184, 0.06)', radius: 6 }}
               />
               <Bar
                 dataKey="amount"
-                radius={[0, 4, 4, 0]}
+                barSize={15}
+                radius={[6, 6, 6, 6]}
+                background={{ fill: '#0f172a', radius: 6 }}
                 className="cursor-pointer"
                 onClick={(entry) => handleBarClick(entry as unknown as BarDatum)}
                 isAnimationActive={false}
@@ -203,21 +234,23 @@ export function CategoryBreakdown({
                 {chartData.map((entry) => {
                   const isSubSelected = isDrilledDown && selectedSubcategory === entry.name;
                   const isSubDimmed = Boolean(isDrilledDown && selectedSubcategory && !isSubSelected);
-                  const fill = isSubSelected
-                    ? '#818cf8'
-                    : isSubDimmed
-                    ? '#334155'
-                    : isDrilledDown
-                    ? '#6366f1'
-                    : '#e2e8f0';
 
-                  return <Cell key={entry.name} fill={fill} />;
+                  return (
+                    <Cell
+                      key={entry.name}
+                      fill={entry.color}
+                      fillOpacity={isSubDimmed ? 0.25 : 0.92}
+                      stroke={isSubSelected ? '#f8fafc' : 'none'}
+                      strokeWidth={isSubSelected ? 1.5 : 0}
+                    />
+                  );
                 })}
                 <LabelList
                   dataKey="valueLabel"
                   position="right"
-                  fill="#94a3b8"
+                  fill="#cbd5e1"
                   fontSize={10}
+                  offset={8}
                   className="font-mono"
                 />
               </Bar>
