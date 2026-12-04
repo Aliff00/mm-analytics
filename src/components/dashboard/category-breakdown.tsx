@@ -7,7 +7,6 @@ import {
   YAxis,
   Tooltip,
   Cell,
-  LabelList,
 } from 'recharts';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { CategorySummary } from '@/core/types/analytics';
@@ -206,7 +205,7 @@ export function CategoryBreakdown({
             <BarChart
               data={chartData}
               layout="vertical"
-              margin={{ top: 4, right: 112, left: 4, bottom: 4 }}
+              margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
               barCategoryGap="24%"
             >
               <XAxis type="number" hide />
@@ -233,6 +232,9 @@ export function CategoryBreakdown({
               <Tooltip
                 content={<CustomTooltip />}
                 cursor={{ fill: 'rgba(148, 163, 184, 0.06)', radius: 6 }}
+                offset={18}
+                allowEscapeViewBox={{ x: true, y: true }}
+                wrapperStyle={{ pointerEvents: 'none', zIndex: 50 }}
               />
               <Bar
                 dataKey="amount"
@@ -257,20 +259,6 @@ export function CategoryBreakdown({
                     />
                   );
                 })}
-                <LabelList
-                  dataKey="valueLabel"
-                  content={({ x, y, width, height, value }: any) => (
-                    <text
-                      x={(Number(x) || 0) + (Number(width) || 0) + 8}
-                      y={(Number(y) || 0) + (Number(height) || 0) / 2 + 3.5}
-                      fill="#cbd5e1"
-                      fontSize={10}
-                      fontFamily="JetBrains Mono, ui-monospace, monospace"
-                    >
-                      {value}
-                    </text>
-                  )}
-                />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

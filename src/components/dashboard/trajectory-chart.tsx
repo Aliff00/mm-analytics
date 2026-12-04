@@ -139,7 +139,12 @@ export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryCh
                 </text>
               )}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip
+              content={<CustomTooltip />}
+              offset={18}
+              allowEscapeViewBox={{ x: false, y: true }}
+              wrapperStyle={{ pointerEvents: 'none', zIndex: 50 }}
+            />
 
             {/* Past Months Average Curve */}
             <Line
