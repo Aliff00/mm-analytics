@@ -73,17 +73,17 @@ export function DriveSyncModal({ isOpen, onClose }: DriveSyncModalProps) {
     >
       <div className="space-y-4 text-xs">
         {/* Security badge */}
-        <div className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-700">
-          <Lock className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 p-3 bg-slate-950/70 border border-slate-800 rounded-lg text-slate-300">
+          <Lock className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <div className="text-[11px] leading-relaxed">
-            <span className="font-semibold text-slate-900">Zero-Backend Architecture: </span>
-            Your browser talks directly to Google Drive via scoped tokens (<code className="font-mono bg-slate-200/60 px-1 py-0.5 rounded">drive.file</code>).
+            <span className="font-semibold text-slate-100">Zero-Backend Architecture: </span>
+            Your browser talks directly to Google Drive via scoped tokens (<code className="font-mono bg-slate-800 px-1 py-0.5 rounded text-slate-200">drive.file</code>).
             No intermediate server or 3rd-party database ever touches your financial records.
           </div>
         </div>
 
         <div>
-          <label className="block font-medium text-slate-700 mb-1">
+          <label className="block font-medium text-slate-300 mb-1">
             Google OAuth 2.0 Access Token
           </label>
           <input
@@ -91,28 +91,28 @@ export function DriveSyncModal({ isOpen, onClose }: DriveSyncModalProps) {
             placeholder="Paste Google OAuth token (or click Link below)"
             value={tokenInput}
             onChange={(e) => setTokenInput(e.target.value)}
-            className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-md focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-400 text-slate-900"
+            className="w-full px-3 py-2 text-xs font-mono bg-slate-950 border border-slate-800 rounded-md focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-600 text-slate-100 placeholder:text-slate-600"
           />
-          <p className="text-[11px] text-slate-400 mt-1">
-            Saves and synchronizes a single <code className="font-mono text-slate-600">mm_master_ledger.json</code> file in your private Drive.
+          <p className="text-[11px] text-slate-500 mt-1">
+            Saves and synchronizes a single <code className="font-mono text-slate-300">mm_master_ledger.json</code> file in your private Drive.
           </p>
         </div>
 
         {statusMessage && (
-          <div className="flex items-center gap-2 p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-md">
+          <div className="flex items-center gap-2 p-2.5 bg-emerald-950/60 border border-emerald-800/70 text-emerald-300 rounded-md">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{statusMessage}</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="flex items-center gap-2 p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-md">
+          <div className="flex items-center gap-2 p-2.5 bg-rose-950/60 border border-rose-800/70 text-rose-300 rounded-md">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between pt-2 border-t border-slate-800">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             Close
           </Button>

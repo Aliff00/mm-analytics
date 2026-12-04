@@ -77,17 +77,17 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
       <CardHeader className="flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-slate-600" />
+            <FileText className="w-4 h-4 text-slate-400" />
             Transaction Ledger
           </CardTitle>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Showing {filteredTransactions.length.toLocaleString()} matching records
           </p>
         </div>
 
         {/* Search bar */}
         <div className="relative w-full md:w-64">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             placeholder="Search note, payee, category..."
@@ -96,15 +96,15 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
               setSearchQuery(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-400 placeholder:text-slate-400"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-md text-slate-100 focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-600 placeholder:text-slate-500"
           />
         </div>
       </CardHeader>
 
       {/* Filter Row */}
-      <div className="flex flex-wrap items-center gap-2 pb-3 mb-2 border-b border-slate-100 text-xs">
+      <div className="flex flex-wrap items-center gap-2 pb-3 mb-2 border-b border-slate-800/80 text-xs">
         {/* Type pills */}
-        <div className="flex items-center bg-slate-100 p-0.5 rounded-md">
+        <div className="flex items-center bg-slate-950 border border-slate-800 p-0.5 rounded-md">
           {(['all', 'expense', 'income', 'transfer'] as const).map((mode) => (
             <button
               key={mode}
@@ -114,8 +114,8 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
               }}
               className={`px-2.5 py-1 rounded text-xs font-medium capitalize transition-colors ${
                 typeFilter === mode
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900'
+                  ? 'bg-slate-800 text-slate-100 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               {mode}
@@ -131,7 +131,7 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
               setAccountFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-700 focus:outline-none"
+            className="px-2.5 py-1 text-xs bg-slate-950 border border-slate-800 rounded-md text-slate-200 focus:outline-none focus:ring-1 focus:ring-slate-600"
           >
             <option value="all">All Accounts ({accounts.length})</option>
             {accounts.map(acc => (
@@ -148,7 +148,7 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
               setCategoryFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-700 focus:outline-none"
+            className="px-2.5 py-1 text-xs bg-slate-950 border border-slate-800 rounded-md text-slate-200 focus:outline-none focus:ring-1 focus:ring-slate-600"
           >
             <option value="all">All Categories ({categories.length})</option>
             {categories.map(cat => (
@@ -161,7 +161,7 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
         <select
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value as any)}
-          className="ml-auto px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-700 focus:outline-none"
+          className="ml-auto px-2.5 py-1 text-xs bg-slate-950 border border-slate-800 rounded-md text-slate-200 focus:outline-none focus:ring-1 focus:ring-slate-600"
         >
           <option value="date_desc">Date: Newest first</option>
           <option value="date_asc">Date: Oldest first</option>
@@ -172,14 +172,14 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
 
       {/* Ledger Table */}
       {paginatedTransactions.length === 0 ? (
-        <div className="py-12 text-center text-slate-400 text-xs">
+        <div className="py-12 text-center text-slate-500 text-xs">
           No transactions match your current search or filter criteria.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 text-slate-500 font-medium">
+              <tr className="border-b border-slate-800 text-slate-400 font-medium">
                 <th className="pb-2 font-medium">Date</th>
                 <th className="pb-2 font-medium">Note / Merchant</th>
                 <th className="pb-2 font-medium">Category</th>
@@ -187,14 +187,14 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
                 <th className="pb-2 font-medium text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-800/70">
               {paginatedTransactions.map((tx) => (
-                <tr key={tx.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-2.5 pr-3 font-mono text-slate-500 whitespace-nowrap">
+                <tr key={tx.id} className="hover:bg-slate-800/40 transition-colors">
+                  <td className="py-2.5 pr-3 font-mono text-slate-400 whitespace-nowrap">
                     {tx.date}
                   </td>
                   <td className="py-2.5 pr-3 max-w-[240px]">
-                    <div className="font-medium text-slate-800 truncate">
+                    <div className="font-medium text-slate-200 truncate">
                       {tx.note || tx.categoryRaw || '—'}
                     </div>
                     {tx.isTransfer && (
@@ -203,16 +203,16 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
                       </Badge>
                     )}
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-600 whitespace-nowrap">
+                  <td className="py-2.5 pr-3 text-slate-300 whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <span>{tx.categoryEmoji || '📁'}</span>
                       <span>{tx.category}</span>
                     </div>
                     {tx.subcategory && (
-                      <div className="text-[10px] text-slate-400 pl-4">{tx.subcategory}</div>
+                      <div className="text-[10px] text-slate-500 pl-4">{tx.subcategory}</div>
                     )}
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-600 whitespace-nowrap">
+                  <td className="py-2.5 pr-3 text-slate-300 whitespace-nowrap">
                     {tx.account}
                   </td>
                   <td className="py-2.5 text-right font-mono font-medium whitespace-nowrap">
@@ -221,8 +221,8 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
                         tx.isTransfer
                           ? 'text-slate-500'
                           : tx.type === 'income'
-                          ? 'text-emerald-600 font-semibold'
-                          : 'text-slate-900'
+                          ? 'text-emerald-400 font-semibold'
+                          : 'text-slate-100'
                       }
                     >
                       {tx.type === 'income' ? '+' : tx.isTransfer ? '' : '-'}
@@ -238,23 +238,23 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-3 mt-2 border-t border-slate-100 text-xs text-slate-500">
+        <div className="flex items-center justify-between pt-3 mt-2 border-t border-slate-800/80 text-xs text-slate-400">
           <div>
-            Page <span className="font-semibold text-slate-800">{currentPage}</span> of{' '}
-            <span className="font-semibold text-slate-800">{totalPages}</span>
+            Page <span className="font-semibold text-slate-200">{currentPage}</span> of{' '}
+            <span className="font-semibold text-slate-200">{totalPages}</span>
           </div>
           <div className="flex items-center gap-1">
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1 rounded border border-slate-200 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none"
+              className="p-1 rounded border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1 rounded border border-slate-200 hover:bg-slate-50 disabled:opacity-30 disabled:pointer-events-none"
+              className="p-1 rounded border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

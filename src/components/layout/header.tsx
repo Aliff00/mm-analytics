@@ -49,12 +49,12 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 gap-4">
           {/* Logo & App Icon */}
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg overflow-hidden border border-slate-200 shadow-xs shrink-0 flex items-center justify-center bg-white text-slate-900">
+            <div className="w-7 h-7 rounded-lg overflow-hidden border border-slate-700 shadow-xs shrink-0 flex items-center justify-center bg-white text-slate-900">
               {!iconError ? (
                 <img
                   src="/icons/app-icon.png"
@@ -66,7 +66,7 @@ export function Header({
                 <span className="font-bold text-xs tracking-tighter text-slate-900">mm</span>
               )}
             </div>
-            <span className="font-semibold text-sm text-slate-900 tracking-tight">mm-analytics</span>
+            <span className="font-semibold text-sm text-slate-100 tracking-tight">mm-analytics</span>
           </div>
 
           {/* Action Tools */}
@@ -81,12 +81,12 @@ export function Header({
               onClick={onOpenDriveModal}
               title="Cloud Sync with Google Drive"
             >
-              <Cloud className="w-3.5 h-3.5 text-slate-500" />
+              <Cloud className="w-3.5 h-3.5 text-slate-400" />
               <span className="hidden sm:inline text-xs">Cloud Sync</span>
             </Button>
 
             {/* Snapshot Backup / Restore Actions */}
-            <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
+            <div className="flex items-center gap-1 border-l border-slate-800 pl-2">
               <Button
                 variant="ghost"
                 size="sm"
@@ -94,7 +94,7 @@ export function Header({
                 disabled={totalTransactionsCount === 0}
                 title="Download JSON Snapshot backup"
               >
-                <Download className="w-3.5 h-3.5 text-slate-500" />
+                <Download className="w-3.5 h-3.5 text-slate-400" />
                 <span className="hidden md:inline text-xs">Backup</span>
               </Button>
 
@@ -111,7 +111,7 @@ export function Header({
                 onClick={() => restoreInputRef.current?.click()}
                 title="Restore from JSON Snapshot"
               >
-                <Upload className="w-3.5 h-3.5 text-slate-500" />
+                <Upload className="w-3.5 h-3.5 text-slate-400" />
                 <span className="hidden md:inline text-xs">Restore</span>
               </Button>
 
@@ -120,10 +120,10 @@ export function Header({
                   variant="outline"
                   size="sm"
                   onClick={handleLoadDemo}
-                  className="bg-amber-50/70 border-amber-200 text-amber-800 hover:bg-amber-100/70 text-xs"
+                  className="bg-amber-950/60 border-amber-800/70 text-amber-300 hover:bg-amber-900/60 text-xs"
                   title="Load demo data for instant inspection"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   <span>Demo</span>
                 </Button>
               )}
@@ -133,7 +133,7 @@ export function Header({
                   variant="ghost"
                   size="sm"
                   onClick={handleClearData}
-                  className="text-rose-600 hover:bg-rose-50"
+                  className="text-rose-400 hover:text-rose-300 hover:bg-rose-950/60"
                   title="Purge all local data"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

@@ -29,32 +29,32 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
     if (active && payload && payload.length) {
       const item: TrajectoryPoint = payload[0].payload;
       return (
-        <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-lg text-xs space-y-1.5 min-w-[200px]">
-          <div className="font-semibold text-slate-800 border-b border-slate-100 pb-1">
+        <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 shadow-xl text-xs space-y-1.5 min-w-[200px]">
+          <div className="font-semibold text-slate-100 border-b border-slate-800 pb-1">
             Day {label} ({item.date})
           </div>
-          <div className="flex items-center justify-between text-slate-600">
+          <div className="flex items-center justify-between text-slate-300">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-900 inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-slate-100 inline-block" />
               Actual Cumulative:
             </span>
-            <span className="font-mono font-medium text-slate-900">
+            <span className="font-mono font-medium text-slate-100">
               {item.isPastOrToday ? formatCurrency(item.actualCumulativeSpend) : '—'}
             </span>
           </div>
-          <div className="flex items-center justify-between text-slate-600">
+          <div className="flex items-center justify-between text-slate-400">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block" />
               Ideal Linear Target:
             </span>
-            <span className="font-mono text-slate-700">
+            <span className="font-mono text-slate-300">
               {formatCurrency(item.idealLinearSpend)}
             </span>
           </div>
           {!item.isPastOrToday && (
-            <div className="flex items-center justify-between text-indigo-600">
+            <div className="flex items-center justify-between text-indigo-400">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block" />
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block" />
                 Projected Spend:
               </span>
               <span className="font-mono font-medium">
@@ -73,24 +73,24 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
       <CardHeader className="flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-slate-600" />
+            <TrendingUp className="w-4 h-4 text-slate-400" />
             Cumulative Spend Trajectory (Days 1–31)
           </CardTitle>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Real cumulative spend vs. ideal straight-line budget ceiling
           </p>
         </div>
-        <div className="flex items-center gap-4 text-[11px] text-slate-500 font-medium">
+        <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-slate-900 rounded-full" />
+            <span className="w-3 h-0.5 bg-slate-100 rounded-full" />
             <span>Actual Spend</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400" />
+            <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-500" />
             <span>Ideal Linear Burn</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-0.5 border-t-2 border-dashed border-indigo-500" />
+            <span className="w-3 h-0.5 border-t-2 border-dashed border-indigo-400" />
             <span>Projected</span>
           </div>
         </div>
@@ -102,13 +102,13 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
             data={data}
             margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#1e293b" />
             <XAxis
               dataKey="day"
               stroke="#94a3b8"
               fontSize={11}
               tickLine={false}
-              axisLine={{ stroke: '#e2e8f0' }}
+              axisLine={{ stroke: '#334155' }}
               tickFormatter={(v) => `D${v}`}
             />
             <YAxis
@@ -124,7 +124,7 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
             <Line
               type="linear"
               dataKey="idealLinearSpend"
-              stroke="#94a3b8"
+              stroke="#64748b"
               strokeWidth={1.5}
               strokeDasharray="4 4"
               dot={false}
@@ -135,7 +135,7 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
             <Line
               type="monotone"
               dataKey="projectedSpend"
-              stroke="#6366f1"
+              stroke="#818cf8"
               strokeWidth={1.5}
               strokeDasharray="3 3"
               dot={false}
@@ -146,11 +146,12 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
             <Area
               type="monotone"
               dataKey="actualCumulativeSpend"
-              fill="#f1f5f9"
-              stroke="#0f172a"
+              fill="#1e293b"
+              fillOpacity={0.55}
+              stroke="#f8fafc"
               strokeWidth={2}
-              dot={{ r: 2, fill: '#0f172a' }}
-              activeDot={{ r: 4, strokeWidth: 0 }}
+              dot={{ r: 2, fill: '#f8fafc' }}
+              activeDot={{ r: 4, strokeWidth: 0, fill: '#f8fafc' }}
             />
           </ComposedChart>
         </ResponsiveContainer>

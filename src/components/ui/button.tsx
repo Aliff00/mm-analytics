@@ -9,14 +9,14 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', children, disabled, ...props }, ref) => {
-    const base = 'inline-flex items-center justify-center font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none rounded-md';
+    const base = 'inline-flex items-center justify-center font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1 focus:ring-offset-slate-950 disabled:opacity-50 disabled:pointer-events-none rounded-md';
 
     const variants = {
-      primary: 'bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950 shadow-sm',
-      secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200 active:bg-slate-300',
-      outline: 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 shadow-sm',
-      danger: 'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm',
-      ghost: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100',
+      primary: 'bg-slate-100 text-slate-950 hover:bg-white active:bg-slate-200 shadow-sm',
+      secondary: 'bg-slate-800 text-slate-100 hover:bg-slate-700 active:bg-slate-600',
+      outline: 'border border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800 hover:border-slate-700 active:bg-slate-800 shadow-sm',
+      danger: 'bg-rose-600 text-white hover:bg-rose-500 active:bg-rose-700 shadow-sm',
+      ghost: 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70',
     };
 
     const sizes = {

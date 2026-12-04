@@ -17,12 +17,12 @@ export function Badge({
   const base = 'inline-flex items-center font-medium rounded-full';
 
   const variants = {
-    slate: 'bg-slate-100 text-slate-700',
-    emerald: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-    amber: 'bg-amber-50 text-amber-700 border border-amber-200/60',
-    rose: 'bg-rose-50 text-rose-700 border border-rose-200/60',
-    indigo: 'bg-indigo-50 text-indigo-700 border border-indigo-200/60',
-    outline: 'border border-slate-200 text-slate-600 bg-transparent',
+    slate: 'bg-slate-800 text-slate-300 border border-slate-700/60',
+    emerald: 'bg-emerald-950/70 text-emerald-400 border border-emerald-800/60',
+    amber: 'bg-amber-950/70 text-amber-400 border border-amber-800/60',
+    rose: 'bg-rose-950/70 text-rose-400 border border-rose-800/60',
+    indigo: 'bg-indigo-950/70 text-indigo-400 border border-indigo-800/60',
+    outline: 'border border-slate-700 text-slate-300 bg-transparent',
   };
 
   const sizes = {

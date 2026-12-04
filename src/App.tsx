@@ -57,7 +57,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
       {/* Global Minimal Top Bar */}
       <Header
         onOpenDriveModal={() => setIsDriveModalOpen(true)}
@@ -71,7 +71,7 @@ export function App() {
           /* Empty State Hero */
           <div className="max-w-2xl mx-auto py-12 text-center space-y-6">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-200 flex items-center justify-center overflow-hidden p-2">
+              <div className="w-16 h-16 rounded-2xl bg-white shadow-md border border-slate-700 flex items-center justify-center overflow-hidden p-2">
                 <img
                   src="/icons/app-icon.png"
                   alt="mm-analytics"
@@ -81,17 +81,17 @@ export function App() {
                   }}
                 />
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium text-slate-300">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span>Zero-Liability & Zero-Knowledge Architecture</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-100">
                 Forward-looking intelligence for iOS Money Manager.
               </h1>
-              <p className="text-sm text-slate-500 max-w-lg mx-auto">
+              <p className="text-sm text-slate-400 max-w-lg mx-auto">
                 Drop your standard Money Manager Excel export to track budget pacing velocity, detect hidden recurring bills, and calculate true net cash flow.
               </p>
             </div>
@@ -103,42 +103,41 @@ export function App() {
 
             {/* Quick Demo Button */}
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <span className="text-xs text-slate-400">Want to test it first without exporting?</span>
+              <span className="text-xs text-slate-500">Want to test it first without exporting?</span>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={async () => {
                   await loadSampleData();
                 }}
-                className="bg-white hover:bg-slate-50 text-slate-700"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500 mr-1.5" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 mr-1.5" />
                 Load Sample Money Manager Dataset
               </Button>
             </div>
 
             {/* Architecture Highlights */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 border-t border-slate-200/80 text-left">
-              <div className="p-4 bg-white border border-slate-200 rounded-lg">
-                <Lock className="w-5 h-5 text-slate-700 mb-2" />
-                <h4 className="text-xs font-semibold text-slate-900">Zero Server Telemetry</h4>
-                <p className="text-[11px] text-slate-500 mt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 border-t border-slate-800/80 text-left">
+              <div className="p-4 bg-slate-900 border border-slate-800 rounded-lg">
+                <Lock className="w-5 h-5 text-slate-300 mb-2" />
+                <h4 className="text-xs font-semibold text-slate-100">Zero Server Telemetry</h4>
+                <p className="text-[11px] text-slate-400 mt-1">
                   All aggregations, parsing, and rendering execute in your browser. No financial rows leave your device.
                 </p>
               </div>
 
-              <div className="p-4 bg-white border border-slate-200 rounded-lg">
-                <Cpu className="w-5 h-5 text-slate-700 mb-2" />
-                <h4 className="text-xs font-semibold text-slate-900">Deterministic Upserts</h4>
-                <p className="text-[11px] text-slate-500 mt-1">
+              <div className="p-4 bg-slate-900 border border-slate-800 rounded-lg">
+                <Cpu className="w-5 h-5 text-slate-300 mb-2" />
+                <h4 className="text-xs font-semibold text-slate-100">Deterministic Upserts</h4>
+                <p className="text-[11px] text-slate-400 mt-1">
                   Drop cumulative files monthly without duplicating records. SHA-256 fingerprinting guarantees clean merges.
                 </p>
               </div>
 
-              <div className="p-4 bg-white border border-slate-200 rounded-lg">
-                <Database className="w-5 h-5 text-slate-700 mb-2" />
-                <h4 className="text-xs font-semibold text-slate-900">Dual-Tier Persistence</h4>
-                <p className="text-[11px] text-slate-500 mt-1">
+              <div className="p-4 bg-slate-900 border border-slate-800 rounded-lg">
+                <Database className="w-5 h-5 text-slate-300 mb-2" />
+                <h4 className="text-xs font-semibold text-slate-100">Dual-Tier Persistence</h4>
+                <p className="text-[11px] text-slate-400 mt-1">
                   Local IndexedDB keeps state across tab reloads. Optional Google Drive sync enables cross-device backup.
                 </p>
               </div>
@@ -151,11 +150,11 @@ export function App() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
               <div className="flex items-center gap-3">
                 <div className="relative flex items-center">
-                  <Calendar className="w-4 h-4 absolute left-3 text-slate-500 pointer-events-none" />
+                  <Calendar className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
                   <select
                     value={activeMonth}
                     onChange={(e) => setActiveMonth(e.target.value)}
-                    className="pl-9 pr-8 py-2 text-sm font-semibold text-slate-900 bg-white border border-slate-200 rounded-lg hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400 appearance-none cursor-pointer shadow-xs"
+                    className="pl-9 pr-8 py-2 text-sm font-semibold text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-600 appearance-none cursor-pointer shadow-xs"
                   >
                     {availableMonths.map((ym) => (
                       <option key={ym} value={ym}>
@@ -166,8 +165,8 @@ export function App() {
                   <ChevronDown className="w-4 h-4 absolute right-2.5 text-slate-400 pointer-events-none" />
                 </div>
 
-                <div className="text-xs text-slate-500">
-                  <span className="font-semibold text-slate-800">{monthTransactions.length}</span> transactions recorded
+                <div className="text-xs text-slate-400">
+                  <span className="font-semibold text-slate-200">{monthTransactions.length}</span> transactions recorded
                 </div>
               </div>
 
@@ -176,9 +175,9 @@ export function App() {
                   variant="outline"
                   size="sm"
                   onClick={() => setIsBudgetModalOpen(true)}
-                  className="bg-white hover:bg-slate-50 text-slate-700 border-slate-200 text-xs"
+                  className="text-xs"
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 mr-1.5" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 mr-1.5" />
                   <span>Budget Settings</span>
                 </Button>
               </div>
@@ -217,10 +216,10 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-800 bg-slate-950 py-6 mt-12 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
-            <span className="font-semibold text-slate-700">mm-analytics</span> • Open-source, client-side financial intelligence
+            <span className="font-semibold text-slate-300">mm-analytics</span> • Open-source, client-side financial intelligence
           </div>
           <div className="flex items-center gap-4 text-slate-500">
             <span>Transfer Isolation Active</span>

@@ -26,8 +26,8 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
   if (!categories || categories.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center py-8 text-center">
-        <Layers className="w-8 h-8 text-slate-300 mb-2" />
-        <p className="text-sm font-medium text-slate-600">No expense records found for this period</p>
+        <Layers className="w-8 h-8 text-slate-600 mb-2" />
+        <p className="text-sm font-medium text-slate-400">No expense records found for this period</p>
       </Card>
     );
   }
@@ -37,14 +37,14 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
       <CardHeader>
         <div>
           <CardTitle className="flex items-center gap-2">
-            <PieChart className="w-4 h-4 text-slate-600" />
+            <PieChart className="w-4 h-4 text-slate-400" />
             Category & Subcategory Breakdown
           </CardTitle>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Click any parent category to expand subcategory allocations
           </p>
         </div>
-        <div className="text-xs font-mono text-slate-500 font-medium">
+        <div className="text-xs font-mono text-slate-400 font-medium">
           {categories.length} categories
         </div>
       </CardHeader>
@@ -56,7 +56,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
           return (
             <div
               key={cat.category}
-              className="border border-slate-100 rounded-lg p-3 hover:border-slate-200 transition-colors bg-white"
+              className="border border-slate-800 rounded-lg p-3 hover:border-slate-700 transition-colors bg-slate-950/40"
             >
               <div
                 onClick={() => toggleCategory(cat.category)}
@@ -67,56 +67,56 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
                     {cat.categoryEmoji || '📁'}
                   </span>
                   <div className="truncate">
-                    <div className="text-sm font-semibold text-slate-800 group-hover:text-slate-950 flex items-center gap-1.5">
+                    <div className="text-sm font-semibold text-slate-200 group-hover:text-white flex items-center gap-1.5">
                       <span>{cat.category}</span>
                       {cat.subcategories.length > 0 && (
-                        <span className="text-slate-400">
+                        <span className="text-slate-500">
                           {isExpanded ? <ChevronDown className="w-3.5 h-3.5 inline" /> : <ChevronRight className="w-3.5 h-3.5 inline" />}
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-slate-500">
                       {cat.count} transactions • {cat.subcategories.length} subcategories
                     </div>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0 ml-4">
-                  <div className="font-mono text-sm font-semibold text-slate-900">
+                  <div className="font-mono text-sm font-semibold text-slate-100">
                     {formatCurrency(cat.amount)}
                   </div>
-                  <div className="font-mono text-xs text-slate-500">
+                  <div className="font-mono text-xs text-slate-400">
                     {cat.percentage}% of spend
                   </div>
                 </div>
               </div>
 
               {/* Progress bar */}
-              <div className="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
+              <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
                 <div
-                  className="bg-slate-900 h-full rounded-full transition-all duration-300"
+                  className="bg-slate-200 h-full rounded-full transition-all duration-300"
                   style={{ width: `${Math.min(100, cat.percentage)}%` }}
                 />
               </div>
 
               {/* Expanded Subcategories */}
               {isExpanded && cat.subcategories.length > 0 && (
-                <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-2 pl-7 animate-in fade-in duration-150">
+                <div className="mt-3 pt-2.5 border-t border-slate-800/80 space-y-2 pl-7 animate-in fade-in duration-150">
                   {cat.subcategories.map((sub) => (
                     <div
                       key={sub.name}
-                      className="flex items-center justify-between text-xs py-1 hover:bg-slate-50 px-2 rounded"
+                      className="flex items-center justify-between text-xs py-1 hover:bg-slate-800/50 px-2 rounded"
                     >
-                      <div className="text-slate-600 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
+                      <div className="text-slate-300 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
                         <span>{sub.name}</span>
-                        <span className="text-[10px] text-slate-400">({sub.count})</span>
+                        <span className="text-[10px] text-slate-500">({sub.count})</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-[11px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-slate-500 font-mono">
                           {sub.percentage}%
                         </span>
-                        <span className="font-mono font-medium text-slate-800">
+                        <span className="font-mono font-medium text-slate-200">
                           {formatCurrency(sub.amount)}
                         </span>
                       </div>

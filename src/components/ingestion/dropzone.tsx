@@ -94,12 +94,12 @@ export function Dropzone({ onImportComplete, compact = false }: DropzoneProps) {
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={isLoading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-900 border border-slate-800 rounded-md hover:bg-slate-800 hover:border-slate-700 transition-colors shadow-xs"
         >
           {isLoading ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-500" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
           ) : (
-            <UploadCloud className="w-3.5 h-3.5 text-slate-500" />
+            <UploadCloud className="w-3.5 h-3.5 text-slate-400" />
           )}
           <span>Import .xlsx</span>
         </button>
@@ -123,28 +123,28 @@ export function Dropzone({ onImportComplete, compact = false }: DropzoneProps) {
         onClick={() => !isLoading && fileInputRef.current?.click()}
         className={`group relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-150 ${
           isDragging
-            ? 'border-slate-900 bg-slate-100/70 scale-[0.99]'
-            : 'border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50/50'
+            ? 'border-slate-400 bg-slate-800/70 scale-[0.99]'
+            : 'border-slate-800 bg-slate-900/60 hover:border-slate-600 hover:bg-slate-900'
         }`}
       >
-        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 group-hover:scale-105 transition-transform mb-3 border border-slate-200">
+        <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 group-hover:scale-105 transition-transform mb-3 border border-slate-700">
           {isLoading ? (
-            <Loader2 className="w-6 h-6 animate-spin text-slate-900" />
+            <Loader2 className="w-6 h-6 animate-spin text-slate-100" />
           ) : (
-            <FileSpreadsheet className="w-6 h-6 text-slate-700" />
+            <FileSpreadsheet className="w-6 h-6 text-slate-300" />
           )}
         </div>
 
         <div className="text-center">
-          <p className="text-sm font-semibold text-slate-800">
+          <p className="text-sm font-semibold text-slate-100">
             {isLoading ? 'Processing Money Manager export...' : 'Drop your Money Manager export (.xlsx) here'}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             or click to browse from your device • 100% client-side zero-knowledge parsing
           </p>
         </div>
 
-        <div className="flex items-center gap-2 mt-4 text-[11px] text-slate-400 bg-slate-50 px-3 py-1 rounded-full border border-slate-200/60">
+        <div className="flex items-center gap-2 mt-4 text-[11px] text-slate-400 bg-slate-950/60 px-3 py-1 rounded-full border border-slate-800">
           <span>🔒 Private</span>
           <span>•</span>
           <span>⚡ SHA-256 Deduplication</span>
@@ -153,7 +153,7 @@ export function Dropzone({ onImportComplete, compact = false }: DropzoneProps) {
         </div>
 
         {errorMessage && (
-          <div className="mt-4 flex items-center gap-2 p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-md">
+          <div className="mt-4 flex items-center gap-2 p-2.5 bg-rose-950/70 border border-rose-800 text-rose-300 text-xs rounded-md">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
