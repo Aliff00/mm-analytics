@@ -7,12 +7,16 @@ import { normalizeRow } from './normalizer';
  */
 export function processRawRows(
   rows: RawImportRow[],
-  existingIds: Set<string>,
+  existingIdsOrMap: Set<string> | Map<string, NormalizedTransaction>,
   sourceFileName: string = 'import.xlsx'
 ): {
   toInsert: NormalizedTransaction[];
   result: IngestionBatchResult;
 } {
+  const existingMap = existingIdsOrMap instanceof Map ? existingIdsOrMap : null;
+  const existingIds = existingIdsOrMap instanceof Map
+    ? new Set(existingIdsOrMap.keys())
+    : existingIdsOrMap;
   const result: IngestionBatchResult = {
     totalRows: rows.length,
     newCount: 0,
@@ -69,7 +73,13 @@ export function processRawRows(
     }
 
     if (existingIds.has(normalized.id)) {
-      result.duplicateCount++;
+      const existing = existingMap?.get(normalized.id);
+      if (existing && normalized.description && existing.description !== normalized.description) {
+        result.updatedCount++;
+        toInsert.push(normalized);
+      } else {
+        result.duplicateCount++;
+      }
     } else {
       result.newCount++;
       existingIds.add(normalized.id); // Prevent intra-batch duplicates

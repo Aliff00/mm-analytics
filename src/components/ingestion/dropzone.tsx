@@ -41,12 +41,12 @@ export function Dropzone({ onImportComplete, compact = false }: DropzoneProps) {
       // 1. Read Excel sheets
       const { rows } = await readExcelFile(file);
 
-      // 2. Fetch existing transaction IDs for deduplication
+      // 2. Fetch existing transactions for deduplication & upsert
       const existingTx = await db.transactions.toArray();
-      const existingIds = new Set(existingTx.map(t => t.id));
+      const existingMap = new Map(existingTx.map(t => [t.id, t]));
 
-      // 3. Process & deduplicate
-      const { toInsert, result } = processRawRows(rows, existingIds, file.name);
+      // 3. Process & upsert
+      const { toInsert, result } = processRawRows(rows, existingMap, file.name);
 
       // 4. Save to Dexie IndexedDB
       if (toInsert.length > 0) {

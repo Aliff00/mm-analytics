@@ -111,12 +111,14 @@ describe('Normalization & Transfer Isolation Engine', () => {
       'Income/Expense': 'Transfer-Out',
       Amount: 500,
       Note: 'Topup Setel',
+      Description: 'Monthly wallet reload',
     };
     const tx = normalizeRow(transferOutRow, mapping);
     expect(tx).not.toBeNull();
     expect(tx?.type).toBe('transfer');
     expect(tx?.transferDirection).toBe('out');
     expect(tx?.isTransfer).toBe(true);
+    expect(tx?.description).toBe('Monthly wallet reload');
   });
 
   it('guarantees transfers do NOT pollute cashflow or savings rate', () => {
