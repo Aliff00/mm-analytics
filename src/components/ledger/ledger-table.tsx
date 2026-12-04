@@ -182,7 +182,6 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
             <thead className="sticky top-0 bg-slate-900 z-10">
               <tr className="border-b border-slate-800 text-slate-400 font-medium">
                 <th className="pb-2 pr-3 font-medium">Date</th>
-                <th className="pb-2 pr-3 font-medium">Type</th>
                 <th className="pb-2 pr-3 font-medium">Category</th>
                 <th className="pb-2 pr-3 font-medium">Subcategory</th>
                 <th className="pb-2 pr-3 font-medium">Account</th>
@@ -196,17 +195,6 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
                 <tr key={tx.id} className="hover:bg-slate-800/40 transition-colors">
                   <td className="py-2 pr-3 font-mono text-slate-400 whitespace-nowrap">
                     {tx.date}
-                  </td>
-                  <td className="py-2 pr-3 whitespace-nowrap">
-                    {tx.isTransfer ? (
-                      <Badge variant="indigo" size="sm">
-                        Transfer-{tx.transferDirection === 'in' ? 'In' : 'Out'}
-                      </Badge>
-                    ) : tx.type === 'income' ? (
-                      <Badge variant="emerald" size="sm">Income</Badge>
-                    ) : (
-                      <Badge variant="rose" size="sm">Expense</Badge>
-                    )}
                   </td>
                   <td className="py-2 pr-3 text-slate-300 whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
