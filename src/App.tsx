@@ -11,6 +11,7 @@ import { LedgerTable } from '@/components/ledger/ledger-table';
 import { DriveSyncModal } from '@/components/settings/drive-sync-modal';
 import { IngestionBatchResult } from '@/core/types/ledger';
 import { buildTrajectorySeries } from '@/analytics/trajectory';
+import { getCategoryColor } from '@/core/utils/colors';
 import { loadSampleData } from '@/storage/sample-data';
 import {
   ShieldCheck,
@@ -249,6 +250,7 @@ export function App() {
                     data={filteredTrajectory}
                     totalBudget={burnRate.totalBudget}
                     filterLabel={activeFilterLabel}
+                    accentColor={selectedCategory ? getCategoryColor(selectedCategory) : '#f8fafc'}
                   />
                 </div>
 

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { CategorySummary } from '@/core/types/analytics';
 import { formatCurrency } from '@/core/utils/currency';
+import { getCategoryColor } from '@/core/utils/colors';
 import { BarChart3, ArrowLeft, Layers, X } from 'lucide-react';
 
 interface CategoryBreakdownProps {
@@ -20,26 +21,6 @@ interface BarItem {
   count: number;
   color: string;
 }
-
-const CATEGORY_PALETTE = [
-  '#38bdf8', // sky-400
-  '#818cf8', // indigo-400
-  '#34d399', // emerald-400
-  '#fbbf24', // amber-400
-  '#f472b6', // pink-400
-  '#a78bfa', // violet-400
-  '#2dd4bf', // teal-400
-  '#fb7185', // rose-400
-];
-
-const SUBCATEGORY_PALETTE = [
-  '#818cf8', // indigo-400
-  '#38bdf8', // sky-400
-  '#a78bfa', // violet-400
-  '#2dd4bf', // teal-400
-  '#60a5fa', // blue-400
-  '#c084fc', // purple-400
-];
 
 export function CategoryBreakdown({
   categories,
@@ -63,23 +44,23 @@ export function CategoryBreakdown({
 
   const barItems: BarItem[] = useMemo(() => {
     if (activeParent) {
-      return activeParent.subcategories.map((sub, idx) => ({
+      return activeParent.subcategories.map((sub) => ({
         name: sub.name,
         label: sub.name,
         amount: sub.amount,
         percentage: sub.percentage,
         count: sub.count,
-        color: SUBCATEGORY_PALETTE[idx % SUBCATEGORY_PALETTE.length],
+        color: getCategoryColor(sub.name),
       }));
     }
 
-    return categories.map((cat, idx) => ({
+    return categories.map((cat) => ({
       name: cat.category,
       label: cat.categoryEmoji ? `${cat.categoryEmoji} ${cat.category}` : cat.category,
       amount: cat.amount,
       percentage: cat.percentage,
       count: cat.count,
-      color: CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length],
+      color: getCategoryColor(cat.category),
     }));
   }, [categories, activeParent]);
 

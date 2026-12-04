@@ -18,9 +18,15 @@ interface TrajectoryChartProps {
   data: TrajectoryPoint[];
   totalBudget: number;
   filterLabel?: string | null;
+  accentColor?: string;
 }
 
-export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryChartProps) {
+export function TrajectoryChart({
+  data,
+  totalBudget,
+  filterLabel,
+  accentColor = '#f8fafc',
+}: TrajectoryChartProps) {
   if (!data || data.length === 0) {
     return null;
   }
@@ -85,7 +91,7 @@ export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryCh
         </CardTitle>
         <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-slate-100 rounded-full" />
+            <span className="w-3 h-0.5 rounded-full" style={{ backgroundColor: accentColor }} />
             <span>Actual Spend</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -167,12 +173,12 @@ export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryCh
             <Area
               type="monotone"
               dataKey="actualCumulativeSpend"
-              fill="#1e293b"
-              fillOpacity={0.55}
-              stroke="#f8fafc"
+              fill={accentColor === '#f8fafc' ? '#1e293b' : accentColor}
+              fillOpacity={accentColor === '#f8fafc' ? 0.55 : 0.16}
+              stroke={accentColor}
               strokeWidth={2}
-              dot={{ r: 2, fill: '#f8fafc' }}
-              activeDot={{ r: 4, strokeWidth: 0, fill: '#f8fafc' }}
+              dot={{ r: 2, fill: accentColor }}
+              activeDot={{ r: 4, strokeWidth: 0, fill: accentColor }}
             />
           </ComposedChart>
         </ResponsiveContainer>

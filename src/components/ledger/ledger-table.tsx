@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { NormalizedTransaction } from '@/core/types/ledger';
 import { formatCurrency } from '@/core/utils/currency';
+import { getCategoryColor } from '@/core/utils/colors';
 import { Search, FileText, X } from 'lucide-react';
 
 interface LedgerTableProps {
@@ -210,6 +211,10 @@ export function LedgerTable({
                   </td>
                   <td className="py-2 pr-3 text-slate-300 whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: getCategoryColor(tx.category) }}
+                      />
                       <span>{tx.categoryEmoji || '📁'}</span>
                       <span>{tx.category}</span>
                     </div>
