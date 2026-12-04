@@ -69,8 +69,8 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
   };
 
   return (
-    <Card className="flex flex-col p-4">
-      <CardHeader className="flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-2">
+    <Card className="h-full flex flex-col min-h-0 p-4">
+      <CardHeader className="shrink-0 flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-2">
         <div>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-slate-400" />
@@ -96,7 +96,7 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
         </div>
       </CardHeader>
 
-      <div className="h-[195px] w-full pt-1">
+      <div className="flex-1 min-h-[160px] w-full pt-1">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}

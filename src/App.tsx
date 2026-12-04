@@ -190,24 +190,25 @@ export function App() {
               />
             </div>
 
-            {/* Main Single-Page Grid */}
-            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
-              {/* Left Column: Trajectory + Scrollable Ledger (7 cols) */}
-              <div className="lg:col-span-7 flex flex-col gap-4 min-h-0">
-                <div className="shrink-0">
+            {/* Main Single-Page Layout */}
+            <div className="flex-1 min-h-0 flex flex-col gap-3.5">
+              {/* Middle Row: Trajectory Chart (7 cols) + Category Breakdown (5 cols) */}
+              <div className="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:h-[260px]">
+                <div className="lg:col-span-7 min-h-[240px] lg:min-h-0 lg:h-full">
                   <TrajectoryChart
                     data={trajectory}
                     totalBudget={burnRate.totalBudget}
                   />
                 </div>
-                <div className="flex-1 min-h-[320px] lg:min-h-0">
-                  <LedgerTable transactions={monthTransactions} />
+
+                <div className="lg:col-span-5 min-h-[260px] lg:min-h-0 lg:h-full">
+                  <CategoryBreakdown categories={categoryTree} />
                 </div>
               </div>
 
-              {/* Right Column: Scrollable Category Breakdown (5 cols) */}
-              <div className="lg:col-span-5 min-h-[320px] lg:min-h-0">
-                <CategoryBreakdown categories={categoryTree} />
+              {/* Bottom Row: Full-Width Scrollable Transaction Ledger */}
+              <div className="flex-1 min-h-[280px] lg:min-h-0">
+                <LedgerTable transactions={monthTransactions} />
               </div>
             </div>
           </div>
