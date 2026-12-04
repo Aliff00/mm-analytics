@@ -1,22 +1,40 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { NormalizedTransaction } from '@/core/types/ledger';
 import { formatCurrency } from '@/core/utils/currency';
-import { Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, FileText, X } from 'lucide-react';
 
 interface LedgerTableProps {
   transactions: NormalizedTransaction[];
+  selectedCategory?: string | null;
+  selectedSubcategory?: string | null;
+  onCategoryChange?: (category: string | null) => void;
+  onClearSubcategory?: () => void;
 }
 
-export function LedgerTable({ transactions }: LedgerTableProps) {
+export function LedgerTable({
+  transactions,
+  selectedCategory = null,
+  selectedSubcategory = null,
+  onCategoryChange,
+  onClearSubcategory,
+}: LedgerTableProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'expense' | 'income' | 'transfer'>('all');
   const [accountFilter, setAccountFilter] = useState<string>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [internalCategoryFilter, setInternalCategoryFilter] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<'date_desc' | 'date_asc' | 'amount_desc' | 'amount_asc'>('date_desc');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 25;
+
+  const categoryFilter = onCategoryChange
+    ? (selectedCategory ?? 'all')
+    : internalCategoryFilter;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedSubcategory]);
 
   // Extract distinct accounts & categories
   const accounts = useMemo(() => {
@@ -43,8 +61,9 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
       // Account filter
       if (accountFilter !== 'all' && t.account !== accountFilter) return false;
 
-      // Category filter
+      // Category & Subcategory filter
       if (categoryFilter !== 'all' && t.category !== categoryFilter) return false;
+      if (selectedSubcategory && (t.subcategory || 'General') !== selectedSubcategory) return false;
 
       // Text search
       if (searchQuery.trim()) {
@@ -65,7 +84,7 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
       if (sortOrder === 'amount_asc') return a.amount - b.amount;
       return 0;
     });
-  }, [transactions, searchQuery, typeFilter, accountFilter, categoryFilter, sortOrder]);
+  }, [transactions, searchQuery, typeFilter, accountFilter, categoryFilter, selectedSubcategory, sortOrder]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTransactions.length / pageSize));
   const paginatedTransactions = useMemo(() => {
@@ -146,7 +165,12 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
           <select
             value={categoryFilter}
             onChange={(e) => {
-              setCategoryFilter(e.target.value);
+              const val = e.target.value;
+              if (onCategoryChange) {
+                onCategoryChange(val === 'all' ? null : val);
+              } else {
+                setInternalCategoryFilter(val);
+              }
               setCurrentPage(1);
             }}
             className="px-2.5 py-1 text-xs bg-slate-950 border border-slate-800 rounded-md text-slate-200 focus:outline-none focus:ring-1 focus:ring-slate-600"
@@ -156,6 +180,17 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
               <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
+        )}
+
+        {/* Active Subcategory Pill */}
+        {selectedSubcategory && (
+          <button
+            onClick={onClearSubcategory}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-indigo-950/80 text-indigo-300 border border-indigo-700/70 hover:bg-indigo-900/80 transition-colors"
+          >
+            <span>Sub: {selectedSubcategory}</span>
+            <X className="w-3 h-3" />
+          </button>
         )}
 
         {/* Sort order */}

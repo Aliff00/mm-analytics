@@ -17,9 +17,10 @@ import { TrendingUp, Info } from 'lucide-react';
 interface TrajectoryChartProps {
   data: TrajectoryPoint[];
   totalBudget: number;
+  filterLabel?: string | null;
 }
 
-export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
+export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryChartProps) {
   if (!data || data.length === 0) {
     return null;
   }
@@ -77,6 +78,11 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-slate-400" />
             Cumulative Spend Trajectory (Days 1–31)
+            {filterLabel && (
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-700/70">
+                {filterLabel}
+              </span>
+            )}
           </CardTitle>
           <p className="text-xs text-slate-400 mt-0.5">
             Cumulative daily spend vs. your past months average

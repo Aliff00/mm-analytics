@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useLedger } from '@/hooks/use-ledger';
 import { Header } from '@/components/layout/header';
 import { Dropzone } from '@/components/ingestion/dropzone';
@@ -9,6 +9,7 @@ import { CategoryBreakdown } from '@/components/dashboard/category-breakdown';
 import { LedgerTable } from '@/components/ledger/ledger-table';
 import { DriveSyncModal } from '@/components/settings/drive-sync-modal';
 import { IngestionBatchResult } from '@/core/types/ledger';
+import { buildTrajectorySeries } from '@/analytics/trajectory';
 import { loadSampleData } from '@/storage/sample-data';
 import { formatMonthName } from '@/core/utils/dates';
 import {
@@ -29,6 +30,7 @@ export function App() {
     availableMonths,
     activeMonth,
     setActiveMonth,
+    activeBudget,
     cashFlow,
     burnRate,
     carriedForward,
@@ -39,6 +41,50 @@ export function App() {
 
   const [isDriveModalOpen, setIsDriveModalOpen] = useState(false);
   const [importResult, setImportResult] = useState<IngestionBatchResult | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+
+  const handleMonthChange = (month: string) => {
+    setActiveMonth(month);
+    setSelectedCategory(null);
+    setSelectedSubcategory(null);
+  };
+
+  const handleSelectCategory = (category: string | null) => {
+    setSelectedCategory(category);
+    setSelectedSubcategory(null);
+  };
+
+  const handleSelectSubcategory = (category: string, subcategory: string | null) => {
+    setSelectedCategory(category);
+    setSelectedSubcategory(subcategory);
+  };
+
+  const filteredTrajectory = useMemo(() => {
+    if (!selectedCategory) return trajectory;
+    const matchesFilter = (t: { category: string; subcategory: string }) => {
+      if (t.category !== selectedCategory) return false;
+      if (selectedSubcategory && (t.subcategory || 'General') !== selectedSubcategory) return false;
+      return true;
+    };
+    const filteredMonthTx = monthTransactions.filter(matchesFilter);
+    const filteredPastTx = allTransactions.filter(t => {
+      const ym = `${t.year}-${String(t.month).padStart(2, '0')}`;
+      return ym < activeMonth && matchesFilter(t);
+    });
+    return buildTrajectorySeries(
+      filteredMonthTx,
+      activeMonth,
+      activeBudget.totalBudgetLimit,
+      filteredPastTx
+    );
+  }, [selectedCategory, selectedSubcategory, trajectory, monthTransactions, allTransactions, activeMonth, activeBudget.totalBudgetLimit]);
+
+  const activeFilterLabel = selectedCategory
+    ? selectedSubcategory
+      ? `${selectedCategory} • ${selectedSubcategory}`
+      : selectedCategory
+    : null;
 
   const handleImportComplete = (result: IngestionBatchResult) => {
     setImportResult(result);
@@ -147,7 +193,7 @@ export function App() {
                   <Calendar className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
                   <select
                     value={activeMonth}
-                    onChange={(e) => setActiveMonth(e.target.value)}
+                    onChange={(e) => handleMonthChange(e.target.value)}
                     className="pl-9 pr-8 py-1.5 text-sm font-semibold text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-600 appearance-none cursor-pointer shadow-xs"
                   >
                     {availableMonths.map((ym) => (
@@ -180,19 +226,32 @@ export function App() {
               <div className="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:h-[260px]">
                 <div className="lg:col-span-7 min-h-[240px] lg:min-h-0 lg:h-full">
                   <TrajectoryChart
-                    data={trajectory}
+                    data={filteredTrajectory}
                     totalBudget={burnRate.totalBudget}
+                    filterLabel={activeFilterLabel}
                   />
                 </div>
 
                 <div className="lg:col-span-5 min-h-[260px] lg:min-h-0 lg:h-full">
-                  <CategoryBreakdown categories={categoryTree} />
+                  <CategoryBreakdown
+                    categories={categoryTree}
+                    selectedCategory={selectedCategory}
+                    selectedSubcategory={selectedSubcategory}
+                    onSelectCategory={handleSelectCategory}
+                    onSelectSubcategory={handleSelectSubcategory}
+                  />
                 </div>
               </div>
 
               {/* Bottom Row: Full-Width Scrollable Transaction Ledger */}
               <div className="flex-1 min-h-[280px] lg:min-h-0">
-                <LedgerTable transactions={monthTransactions} />
+                <LedgerTable
+                  transactions={monthTransactions}
+                  selectedCategory={selectedCategory}
+                  selectedSubcategory={selectedSubcategory}
+                  onCategoryChange={handleSelectCategory}
+                  onClearSubcategory={() => setSelectedSubcategory(null)}
+                />
               </div>
             </div>
           </div>
