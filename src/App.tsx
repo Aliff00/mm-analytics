@@ -11,7 +11,6 @@ import { DriveSyncModal } from '@/components/settings/drive-sync-modal';
 import { IngestionBatchResult } from '@/core/types/ledger';
 import { buildTrajectorySeries } from '@/analytics/trajectory';
 import { loadSampleData } from '@/storage/sample-data';
-import { formatMonthName } from '@/core/utils/dates';
 import {
   ShieldCheck,
   Sparkles,
@@ -20,16 +19,37 @@ import {
   Database,
   Calendar,
   ChevronDown,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+const MONTH_OPTIONS = [
+  { value: '01', label: 'January' },
+  { value: '02', label: 'February' },
+  { value: '03', label: 'March' },
+  { value: '04', label: 'April' },
+  { value: '05', label: 'May' },
+  { value: '06', label: 'June' },
+  { value: '07', label: 'July' },
+  { value: '08', label: 'August' },
+  { value: '09', label: 'September' },
+  { value: '10', label: 'October' },
+  { value: '11', label: 'November' },
+  { value: '12', label: 'December' },
+];
 
 export function App() {
   const {
     allTransactions,
     monthTransactions,
-    availableMonths,
+    availableYears,
     activeMonth,
     setActiveMonth,
+    dateFrom,
+    dateTo,
+    setDateFrom,
+    setDateTo,
+    isCustomRange,
     activeBudget,
     cashFlow,
     burnRate,
@@ -44,10 +64,27 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
 
-  const handleMonthChange = (month: string) => {
-    setActiveMonth(month);
+  const [selectedYear, selectedMonthNum] = activeMonth.split('-');
+
+  const handleMonthSelect = (newMonth: string) => {
+    setDateFrom('');
+    setDateTo('');
+    setActiveMonth(`${selectedYear}-${newMonth}`);
     setSelectedCategory(null);
     setSelectedSubcategory(null);
+  };
+
+  const handleYearSelect = (newYear: string) => {
+    setDateFrom('');
+    setDateTo('');
+    setActiveMonth(`${newYear}-${selectedMonthNum}`);
+    setSelectedCategory(null);
+    setSelectedSubcategory(null);
+  };
+
+  const handleClearDateRange = () => {
+    setDateFrom('');
+    setDateTo('');
   };
 
   const handleSelectCategory = (category: string | null) => {
@@ -186,28 +223,74 @@ export function App() {
         ) : (
           /* Active Dashboard View — Single Viewport */
           <div className="flex-1 min-h-0 flex flex-col gap-4 animate-in fade-in duration-200">
-            {/* Dashboard Toolbar: Month Filter & Budget Controls */}
-            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="relative flex items-center">
-                  <Calendar className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
-                  <select
-                    value={activeMonth}
-                    onChange={(e) => handleMonthChange(e.target.value)}
-                    className="pl-9 pr-8 py-1.5 text-sm font-semibold text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-600 appearance-none cursor-pointer shadow-xs"
-                  >
-                    {availableMonths.map((ym) => (
-                      <option key={ym} value={ym}>
-                        {formatMonthName(ym)}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-4 h-4 absolute right-2.5 text-slate-400 pointer-events-none" />
+            {/* Dashboard Toolbar: Month + Year Picker & Calendar From/To */}
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Month & Year Selectors */}
+                <div className={`flex items-center gap-1.5 ${isCustomRange ? 'opacity-50' : ''}`}>
+                  <div className="relative flex items-center">
+                    <Calendar className="w-3.5 h-3.5 absolute left-2.5 text-slate-400 pointer-events-none" />
+                    <select
+                      value={selectedMonthNum}
+                      onChange={(e) => handleMonthSelect(e.target.value)}
+                      className="pl-8 pr-7 py-1.5 text-xs font-semibold text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-600 appearance-none cursor-pointer"
+                    >
+                      {MONTH_OPTIONS.map((m) => (
+                        <option key={m.value} value={m.value}>
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2 text-slate-400 pointer-events-none" />
+                  </div>
+
+                  <div className="relative flex items-center">
+                    <select
+                      value={selectedYear}
+                      onChange={(e) => handleYearSelect(e.target.value)}
+                      className="pl-3 pr-7 py-1.5 text-xs font-semibold font-mono text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-600 appearance-none cursor-pointer"
+                    >
+                      {availableYears.map((y) => (
+                        <option key={y} value={String(y)}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2 text-slate-400 pointer-events-none" />
+                  </div>
                 </div>
 
-                <div className="text-xs text-slate-400">
-                  <span className="font-semibold text-slate-200">{monthTransactions.length}</span> transactions recorded
+                {/* Calendar From / To */}
+                <div className="flex items-center gap-1.5 pl-2 border-l border-slate-800 text-xs">
+                  <span className="text-slate-500">From</span>
+                  <input
+                    type="date"
+                    value={dateFrom}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    className="px-2 py-1 text-xs font-mono text-slate-200 bg-slate-900 border border-slate-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-600 [color-scheme:dark]"
+                  />
+                  <span className="text-slate-500">To</span>
+                  <input
+                    type="date"
+                    value={dateTo}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    className="px-2 py-1 text-xs font-mono text-slate-200 bg-slate-900 border border-slate-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-600 [color-scheme:dark]"
+                  />
+                  {isCustomRange && (
+                    <button
+                      type="button"
+                      onClick={handleClearDateRange}
+                      className="p-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+                      title="Clear date range"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
+              </div>
+
+              <div className="text-xs text-slate-400">
+                <span className="font-semibold text-slate-200 font-mono">{monthTransactions.length}</span> items
               </div>
             </div>
 
@@ -223,7 +306,7 @@ export function App() {
             {/* Main Single-Page Layout */}
             <div className="flex-1 min-h-0 flex flex-col gap-3.5">
               {/* Middle Row: Trajectory Chart (7 cols) + Category Breakdown (5 cols) */}
-              <div className="shrink-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:h-[260px]">
+              <div className="flex-1 min-h-[260px] grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                 <div className="lg:col-span-7 min-h-[240px] lg:min-h-0 lg:h-full">
                   <TrajectoryChart
                     data={filteredTrajectory}
@@ -243,8 +326,8 @@ export function App() {
                 </div>
               </div>
 
-              {/* Bottom Row: Full-Width Scrollable Transaction Ledger */}
-              <div className="flex-1 min-h-[280px] lg:min-h-0">
+              {/* Bottom Row: Compact Full-Width Scrollable Transactions */}
+              <div className="shrink-0 h-[235px]">
                 <LedgerTable
                   transactions={monthTransactions}
                   selectedCategory={selectedCategory}

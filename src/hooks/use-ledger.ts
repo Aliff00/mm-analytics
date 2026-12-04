@@ -9,6 +9,8 @@ import { buildCategoryTree } from '@/analytics/category-tree';
 
 export function useLedger() {
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth());
+  const [dateFrom, setDateFrom] = useState<string>('');
+  const [dateTo, setDateTo] = useState<string>('');
 
   // Query all transactions from Dexie (reactive)
   const allTransactions = useLiveQuery(
@@ -22,18 +24,25 @@ export function useLedger() {
     []
   ) ?? [];
 
-  // Extract distinct available months from transactions
+  // Extract distinct available months & years from transactions
   const availableMonths = useMemo(() => {
     const set = new Set<string>();
     for (const t of allTransactions) {
       set.add(`${t.year}-${String(t.month).padStart(2, '0')}`);
     }
-    const current = getCurrentYearMonth();
-    set.add(current);
+    set.add(getCurrentYearMonth());
     return Array.from(set).sort().reverse();
   }, [allTransactions]);
 
-  // If selectedMonth is not in available months and we have transactions, ensure valid
+  const availableYears = useMemo(() => {
+    const set = new Set<number>();
+    for (const t of allTransactions) {
+      set.add(t.year);
+    }
+    set.add(new Date().getFullYear());
+    return Array.from(set).sort((a, b) => b - a);
+  }, [allTransactions]);
+
   const activeMonth = useMemo(() => {
     if (availableMonths.includes(selectedMonth)) {
       return selectedMonth;
@@ -41,15 +50,25 @@ export function useLedger() {
     return availableMonths[0] || getCurrentYearMonth();
   }, [selectedMonth, availableMonths]);
 
-  // Filter transactions for active month
+  const isCustomRange = Boolean(dateFrom || dateTo);
+
+  // Filter transactions for active month or custom From/To range
   const monthTransactions = useMemo(() => {
+    if (isCustomRange) {
+      return allTransactions.filter(t => {
+        if (dateFrom && t.date < dateFrom) return false;
+        if (dateTo && t.date > dateTo) return false;
+        return true;
+      });
+    }
+
     const [yearStr, monthStr] = activeMonth.split('-');
     const y = parseInt(yearStr, 10);
     const m = parseInt(monthStr, 10);
     return allTransactions.filter(t => t.year === y && t.month === m);
-  }, [allTransactions, activeMonth]);
+  }, [allTransactions, activeMonth, isCustomRange, dateFrom, dateTo]);
 
-  // Budget for the active month (default: RM 4,000 if not set)
+  // Budget for the active month
   const activeBudget = useMemo(() => {
     const found = allBudgets.find(b => b.yearMonth === activeMonth);
     return found || {
@@ -64,29 +83,39 @@ export function useLedger() {
     return calculateCashFlow(monthTransactions);
   }, [monthTransactions]);
 
+  const targetYearMonth = useMemo(() => {
+    if (isCustomRange && dateTo) return dateTo.slice(0, 7);
+    if (isCustomRange && dateFrom) return dateFrom.slice(0, 7);
+    return activeMonth;
+  }, [isCustomRange, dateFrom, dateTo, activeMonth]);
+
   const burnRate = useMemo(() => {
     return calculateBurnRateVelocity(
       monthTransactions,
-      activeMonth,
+      targetYearMonth,
       activeBudget.totalBudgetLimit
     );
-  }, [monthTransactions, activeMonth, activeBudget.totalBudgetLimit]);
+  }, [monthTransactions, targetYearMonth, activeBudget.totalBudgetLimit]);
 
   const pastTransactions = useMemo(() => {
+    if (isCustomRange) {
+      if (!dateFrom) return [];
+      return allTransactions.filter(t => t.date < dateFrom);
+    }
     return allTransactions.filter(t => {
       const ym = `${t.year}-${String(t.month).padStart(2, '0')}`;
       return ym < activeMonth;
     });
-  }, [allTransactions, activeMonth]);
+  }, [allTransactions, activeMonth, isCustomRange, dateFrom]);
 
   const trajectory = useMemo(() => {
     return buildTrajectorySeries(
       monthTransactions,
-      activeMonth,
+      targetYearMonth,
       activeBudget.totalBudgetLimit,
       pastTransactions
     );
-  }, [monthTransactions, activeMonth, activeBudget.totalBudgetLimit, pastTransactions]);
+  }, [monthTransactions, targetYearMonth, activeBudget.totalBudgetLimit, pastTransactions]);
 
   const carriedForward = useMemo(() => {
     let net = 0;
@@ -107,7 +136,6 @@ export function useLedger() {
     return buildCategoryTree(monthTransactions, 'expense');
   }, [monthTransactions]);
 
-  // Save budget handler
   const setMonthlyBudget = async (limit: number, savingsTarget?: number) => {
     await db.budgets.put({
       yearMonth: activeMonth,
@@ -120,8 +148,14 @@ export function useLedger() {
     allTransactions,
     monthTransactions,
     availableMonths,
+    availableYears,
     activeMonth,
     setActiveMonth: setSelectedMonth,
+    dateFrom,
+    dateTo,
+    setDateFrom,
+    setDateTo,
+    isCustomRange,
     activeBudget,
     setMonthlyBudget,
     cashFlow,
@@ -132,4 +166,3 @@ export function useLedger() {
     isEmpty: allTransactions.length === 0,
   };
 }
-

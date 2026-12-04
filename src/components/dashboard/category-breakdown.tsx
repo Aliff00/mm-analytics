@@ -174,11 +174,6 @@ export function CategoryBreakdown({
               Category Spend
             </CardTitle>
           )}
-          <p className="text-[11px] text-slate-400 mt-0.5">
-            {isDrilledDown
-              ? 'Click a subcategory bar to filter, or All to drill up'
-              : 'Click any bar to drill down into subcategories & filter'}
-          </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

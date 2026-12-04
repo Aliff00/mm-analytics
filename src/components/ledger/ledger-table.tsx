@@ -81,15 +81,15 @@ export function LedgerTable({
 
   return (
     <Card className="h-full flex flex-col min-h-0 p-4">
-      <CardHeader className="shrink-0 flex-col md:flex-row md:items-center justify-between gap-2 pb-2.5 mb-2.5">
-        <div>
+      <CardHeader className="shrink-0 flex-col md:flex-row md:items-center justify-between gap-2 pb-2 mb-2">
+        <div className="flex items-center gap-2">
           <CardTitle className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-slate-400" />
-            Transaction Ledger
+            Transactions
           </CardTitle>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Showing {filteredTransactions.length.toLocaleString()} matching records
-          </p>
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-400 border border-slate-700/60">
+            {filteredTransactions.length.toLocaleString()}
+          </span>
         </div>
 
         {/* Search bar */}

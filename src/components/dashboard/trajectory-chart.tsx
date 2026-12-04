@@ -74,20 +74,15 @@ export function TrajectoryChart({ data, totalBudget, filterLabel }: TrajectoryCh
   return (
     <Card className="h-full flex flex-col min-h-0 p-4">
       <CardHeader className="shrink-0 flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-2">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-slate-400" />
-            Cumulative Spend Trajectory (Days 1–31)
-            {filterLabel && (
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-700/70">
-                {filterLabel}
-              </span>
-            )}
-          </CardTitle>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Cumulative daily spend vs. your past months average
-          </p>
-        </div>
+        <CardTitle className="flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-slate-400" />
+          Spend Trajectory
+          {filterLabel && (
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-700/70">
+              {filterLabel}
+            </span>
+          )}
+        </CardTitle>
         <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium">
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-0.5 bg-slate-100 rounded-full" />
