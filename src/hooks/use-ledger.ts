@@ -6,7 +6,6 @@ import { calculateCashFlow } from '@/analytics/cash-flow';
 import { calculateBurnRateVelocity } from '@/analytics/burn-rate';
 import { buildTrajectorySeries } from '@/analytics/trajectory';
 import { buildCategoryTree } from '@/analytics/category-tree';
-import { detectRecurringSubscriptions } from '@/analytics/recurring-detector';
 
 export function useLedger() {
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth());
@@ -90,10 +89,6 @@ export function useLedger() {
     return buildCategoryTree(monthTransactions, 'expense');
   }, [monthTransactions]);
 
-  const recurringSubscriptions = useMemo(() => {
-    return detectRecurringSubscriptions(allTransactions);
-  }, [allTransactions]);
-
   // Save budget handler
   const setMonthlyBudget = async (limit: number, savingsTarget?: number) => {
     await db.budgets.put({
@@ -115,7 +110,6 @@ export function useLedger() {
     burnRate,
     trajectory,
     categoryTree,
-    recurringSubscriptions,
     isEmpty: allTransactions.length === 0,
   };
 }

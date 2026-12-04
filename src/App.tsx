@@ -6,7 +6,6 @@ import { ImportSummaryModal } from '@/components/ingestion/import-summary-modal'
 import { KpiStrip } from '@/components/dashboard/kpi-strip';
 import { TrajectoryChart } from '@/components/dashboard/trajectory-chart';
 import { CategoryBreakdown } from '@/components/dashboard/category-breakdown';
-import { RecurringTable } from '@/components/dashboard/recurring-table';
 import { LedgerTable } from '@/components/ledger/ledger-table';
 import { BudgetModal } from '@/components/settings/budget-modal';
 import { DriveSyncModal } from '@/components/settings/drive-sync-modal';
@@ -38,7 +37,6 @@ export function App() {
     burnRate,
     trajectory,
     categoryTree,
-    recurringSubscriptions,
     isEmpty,
   } = useLedger();
 
@@ -205,9 +203,6 @@ export function App() {
                 <CategoryBreakdown categories={categoryTree} />
               </div>
             </div>
-
-            {/* Recurring Subscriptions Detector */}
-            <RecurringTable subscriptions={recurringSubscriptions} />
 
             {/* Searchable Transaction Ledger */}
             <LedgerTable transactions={monthTransactions} />
