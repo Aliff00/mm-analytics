@@ -11,6 +11,7 @@ export function useLedger() {
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth());
   const [dateFrom, setDateFrom] = useState<string>('');
   const [dateTo, setDateTo] = useState<string>('');
+  const [isAllTime, setIsAllTime] = useState<boolean>(false);
 
   // Query all transactions from Dexie (reactive)
   const allTransactions = useLiveQuery(
@@ -52,8 +53,20 @@ export function useLedger() {
 
   const isCustomRange = Boolean(dateFrom || dateTo);
 
-  // Filter transactions for active month or custom From/To range
+  const monthsWithData = useMemo(() => {
+    const set = new Set<string>();
+    for (const t of allTransactions) {
+      set.add(`${t.year}-${String(t.month).padStart(2, '0')}`);
+    }
+    return set;
+  }, [allTransactions]);
+
+  // Filter transactions for active month, custom From/To range, or All Time
   const monthTransactions = useMemo(() => {
+    if (isAllTime) {
+      return allTransactions;
+    }
+
     if (isCustomRange) {
       return allTransactions.filter(t => {
         if (dateFrom && t.date < dateFrom) return false;
@@ -66,7 +79,7 @@ export function useLedger() {
     const y = parseInt(yearStr, 10);
     const m = parseInt(monthStr, 10);
     return allTransactions.filter(t => t.year === y && t.month === m);
-  }, [allTransactions, activeMonth, isCustomRange, dateFrom, dateTo]);
+  }, [allTransactions, activeMonth, isAllTime, isCustomRange, dateFrom, dateTo]);
 
   // Budget for the active month
   const activeBudget = useMemo(() => {
@@ -98,6 +111,7 @@ export function useLedger() {
   }, [monthTransactions, targetYearMonth, activeBudget.totalBudgetLimit]);
 
   const pastTransactions = useMemo(() => {
+    if (isAllTime) return [];
     if (isCustomRange) {
       if (!dateFrom) return [];
       return allTransactions.filter(t => t.date < dateFrom);
@@ -106,7 +120,7 @@ export function useLedger() {
       const ym = `${t.year}-${String(t.month).padStart(2, '0')}`;
       return ym < activeMonth;
     });
-  }, [allTransactions, activeMonth, isCustomRange, dateFrom]);
+  }, [allTransactions, activeMonth, isAllTime, isCustomRange, dateFrom]);
 
   const trajectory = useMemo(() => {
     return buildTrajectorySeries(
@@ -149,12 +163,15 @@ export function useLedger() {
     monthTransactions,
     availableMonths,
     availableYears,
+    monthsWithData,
     activeMonth,
     setActiveMonth: setSelectedMonth,
     dateFrom,
     dateTo,
     setDateFrom,
     setDateTo,
+    isAllTime,
+    setIsAllTime,
     isCustomRange,
     activeBudget,
     setMonthlyBudget,

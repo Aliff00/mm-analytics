@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useLedger } from '@/hooks/use-ledger';
 import { Header } from '@/components/layout/header';
+import { DatePickerPopover } from '@/components/layout/date-picker-popover';
 import { Dropzone } from '@/components/ingestion/dropzone';
 import { ImportSummaryModal } from '@/components/ingestion/import-summary-modal';
 import { KpiStrip } from '@/components/dashboard/kpi-strip';
@@ -17,38 +18,23 @@ import {
   Lock,
   Cpu,
   Database,
-  Calendar,
-  ChevronDown,
-  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-const MONTH_OPTIONS = [
-  { value: '01', label: 'January' },
-  { value: '02', label: 'February' },
-  { value: '03', label: 'March' },
-  { value: '04', label: 'April' },
-  { value: '05', label: 'May' },
-  { value: '06', label: 'June' },
-  { value: '07', label: 'July' },
-  { value: '08', label: 'August' },
-  { value: '09', label: 'September' },
-  { value: '10', label: 'October' },
-  { value: '11', label: 'November' },
-  { value: '12', label: 'December' },
-];
 
 export function App() {
   const {
     allTransactions,
     monthTransactions,
     availableYears,
+    monthsWithData,
     activeMonth,
     setActiveMonth,
     dateFrom,
     dateTo,
     setDateFrom,
     setDateTo,
+    isAllTime,
+    setIsAllTime,
     isCustomRange,
     activeBudget,
     cashFlow,
@@ -64,27 +50,29 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
 
-  const [selectedYear, selectedMonthNum] = activeMonth.split('-');
-
-  const handleMonthSelect = (newMonth: string) => {
+  const handleSelectPeriodMonth = (ym: string) => {
+    setIsAllTime(false);
     setDateFrom('');
     setDateTo('');
-    setActiveMonth(`${selectedYear}-${newMonth}`);
+    setActiveMonth(ym);
     setSelectedCategory(null);
     setSelectedSubcategory(null);
   };
 
-  const handleYearSelect = (newYear: string) => {
-    setDateFrom('');
-    setDateTo('');
-    setActiveMonth(`${newYear}-${selectedMonthNum}`);
+  const handleSelectPeriodRange = (from: string, to: string) => {
+    setIsAllTime(false);
+    setDateFrom(from);
+    setDateTo(to);
     setSelectedCategory(null);
     setSelectedSubcategory(null);
   };
 
-  const handleClearDateRange = () => {
+  const handleSelectAllTime = () => {
     setDateFrom('');
     setDateTo('');
+    setIsAllTime(true);
+    setSelectedCategory(null);
+    setSelectedSubcategory(null);
   };
 
   const handleSelectCategory = (category: string | null) => {
@@ -223,71 +211,20 @@ export function App() {
         ) : (
           /* Active Dashboard View — Single Viewport */
           <div className="flex-1 min-h-0 flex flex-col gap-4 animate-in fade-in duration-200">
-            {/* Dashboard Toolbar: Month + Year Picker & Calendar From/To */}
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Month & Year Selectors */}
-                <div className={`flex items-center gap-1.5 ${isCustomRange ? 'opacity-50' : ''}`}>
-                  <div className="relative flex items-center">
-                    <Calendar className="w-3.5 h-3.5 absolute left-2.5 text-slate-400 pointer-events-none" />
-                    <select
-                      value={selectedMonthNum}
-                      onChange={(e) => handleMonthSelect(e.target.value)}
-                      className="pl-8 pr-7 py-1.5 text-xs font-semibold text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-600 appearance-none cursor-pointer"
-                    >
-                      {MONTH_OPTIONS.map((m) => (
-                        <option key={m.value} value={m.value}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-3.5 h-3.5 absolute right-2 text-slate-400 pointer-events-none" />
-                  </div>
-
-                  <div className="relative flex items-center">
-                    <select
-                      value={selectedYear}
-                      onChange={(e) => handleYearSelect(e.target.value)}
-                      className="pl-3 pr-7 py-1.5 text-xs font-semibold font-mono text-slate-100 bg-slate-900 border border-slate-800 rounded-lg hover:border-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-600 appearance-none cursor-pointer"
-                    >
-                      {availableYears.map((y) => (
-                        <option key={y} value={String(y)}>
-                          {y}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-3.5 h-3.5 absolute right-2 text-slate-400 pointer-events-none" />
-                  </div>
-                </div>
-
-                {/* Calendar From / To */}
-                <div className="flex items-center gap-1.5 pl-2 border-l border-slate-800 text-xs">
-                  <span className="text-slate-500">From</span>
-                  <input
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setDateFrom(e.target.value)}
-                    className="px-2 py-1 text-xs font-mono text-slate-200 bg-slate-900 border border-slate-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-600 [color-scheme:dark]"
-                  />
-                  <span className="text-slate-500">To</span>
-                  <input
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setDateTo(e.target.value)}
-                    className="px-2 py-1 text-xs font-mono text-slate-200 bg-slate-900 border border-slate-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-600 [color-scheme:dark]"
-                  />
-                  {isCustomRange && (
-                    <button
-                      type="button"
-                      onClick={handleClearDateRange}
-                      className="p-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
-                      title="Clear date range"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
+            {/* Dashboard Toolbar: Dynamic Single-Button Date Slicer */}
+            <div className="shrink-0 flex items-center justify-between gap-2.5">
+              <DatePickerPopover
+                activeMonth={activeMonth}
+                availableYears={availableYears}
+                monthsWithData={monthsWithData}
+                dateFrom={dateFrom}
+                dateTo={dateTo}
+                isAllTime={isAllTime}
+                isCustomRange={isCustomRange}
+                onSelectMonth={handleSelectPeriodMonth}
+                onSelectRange={handleSelectPeriodRange}
+                onSelectAllTime={handleSelectAllTime}
+              />
 
               <div className="text-xs text-slate-400">
                 <span className="font-semibold text-slate-200 font-mono">{monthTransactions.length}</span> items
