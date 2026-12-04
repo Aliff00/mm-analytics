@@ -50,10 +50,11 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
         const matchNote = t.note.toLowerCase().includes(query);
+        const matchDesc = (t.description || '').toLowerCase().includes(query);
         const matchCat = t.category.toLowerCase().includes(query);
         const matchSub = t.subcategory.toLowerCase().includes(query);
         const matchAcc = t.account.toLowerCase().includes(query);
-        if (!matchNote && !matchCat && !matchSub && !matchAcc) return false;
+        if (!matchNote && !matchDesc && !matchCat && !matchSub && !matchAcc) return false;
       }
 
       return true;
@@ -180,46 +181,56 @@ export function LedgerTable({ transactions }: LedgerTableProps) {
           <table className="w-full text-left text-xs">
             <thead className="sticky top-0 bg-slate-900 z-10">
               <tr className="border-b border-slate-800 text-slate-400 font-medium">
-                <th className="pb-2 font-medium">Date</th>
-                <th className="pb-2 font-medium">Note / Merchant</th>
-                <th className="pb-2 font-medium">Category</th>
-                <th className="pb-2 font-medium">Account</th>
+                <th className="pb-2 pr-3 font-medium">Date</th>
+                <th className="pb-2 pr-3 font-medium">Type</th>
+                <th className="pb-2 pr-3 font-medium">Category</th>
+                <th className="pb-2 pr-3 font-medium">Subcategory</th>
+                <th className="pb-2 pr-3 font-medium">Account</th>
+                <th className="pb-2 pr-3 font-medium">Note</th>
+                <th className="pb-2 pr-3 font-medium">Description</th>
                 <th className="pb-2 font-medium text-right">Amount</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
               {paginatedTransactions.map((tx) => (
                 <tr key={tx.id} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="py-2.5 pr-3 font-mono text-slate-400 whitespace-nowrap">
+                  <td className="py-2 pr-3 font-mono text-slate-400 whitespace-nowrap">
                     {tx.date}
                   </td>
-                  <td className="py-2.5 pr-3 max-w-[240px]">
-                    <div className="font-medium text-slate-200 truncate">
-                      {tx.note || tx.categoryRaw || '—'}
-                    </div>
-                    {tx.isTransfer && (
-                      <Badge variant="indigo" size="sm" className="mt-0.5">
-                        Internal Transfer ({tx.transferDirection === 'in' ? 'Incoming' : 'Outgoing'})
+                  <td className="py-2 pr-3 whitespace-nowrap">
+                    {tx.isTransfer ? (
+                      <Badge variant="indigo" size="sm">
+                        Transfer-{tx.transferDirection === 'in' ? 'In' : 'Out'}
                       </Badge>
+                    ) : tx.type === 'income' ? (
+                      <Badge variant="emerald" size="sm">Income</Badge>
+                    ) : (
+                      <Badge variant="rose" size="sm">Expense</Badge>
                     )}
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-300 whitespace-nowrap">
+                  <td className="py-2 pr-3 text-slate-300 whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <span>{tx.categoryEmoji || '📁'}</span>
                       <span>{tx.category}</span>
                     </div>
-                    {tx.subcategory && (
-                      <div className="text-[10px] text-slate-500 pl-4">{tx.subcategory}</div>
-                    )}
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-300 whitespace-nowrap">
+                  <td className="py-2 pr-3 text-slate-400 whitespace-nowrap">
+                    {tx.subcategory || '—'}
+                  </td>
+                  <td className="py-2 pr-3 text-slate-300 whitespace-nowrap">
                     {tx.account}
                   </td>
-                  <td className="py-2.5 text-right font-mono font-medium whitespace-nowrap">
+                  <td className="py-2 pr-3 max-w-[200px] text-slate-200 font-medium truncate" title={tx.note}>
+                    {tx.note || '—'}
+                  </td>
+                  <td className="py-2 pr-3 max-w-[240px] text-slate-400 truncate" title={tx.description || ''}>
+                    {tx.description || '—'}
+                  </td>
+                  <td className="py-2 text-right font-mono font-medium whitespace-nowrap">
                     <span
                       className={
                         tx.isTransfer
-                          ? 'text-slate-500'
+                          ? 'text-slate-400'
                           : tx.type === 'income'
                           ? 'text-emerald-400 font-semibold'
                           : 'text-slate-100'

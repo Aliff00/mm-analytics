@@ -42,6 +42,7 @@ export interface NormalizedTransaction {
   categoryEmoji?: string;          // Extracted emoji (e.g., '🍽️')
   subcategory: string;             // Subcategory (e.g., 'Lunch')
   note: string;                    // Memo / merchant name
+  description?: string;            // Extended description / remarks if present
   type: TransactionType;           // 'expense' | 'income' | 'transfer'
   transferDirection: TransferDirection; // 'in' | 'out' | null
   amount: number;                  // Positive float (2 decimal places)

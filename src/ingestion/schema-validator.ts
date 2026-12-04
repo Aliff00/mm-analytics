@@ -10,6 +10,7 @@ export interface HeaderMapping {
   categoryKey: string;
   subcategoryKey: string;
   noteKey: string;
+  descriptionKey?: string;
   typeKey: string;
   amountKey: string;
 }
@@ -19,7 +20,8 @@ const ALIASES = {
   account: ['accounts', 'account', 'payment method', 'wallet'],
   category: ['category', 'main category', 'parent category'],
   subcategory: ['subcategory', 'sub category', 'sub-category'],
-  note: ['note', 'description', 'memo', 'merchant', 'payee'],
+  note: ['note', 'memo', 'merchant', 'payee'],
+  description: ['description', 'desc', 'details', 'remarks'],
   type: ['income/expense', 'type', 'exp./income', 'trans type'],
   amount: ['amount', 'myr', 'cost', 'total', 'value'],
 };
@@ -63,6 +65,7 @@ export function detectHeaders(sampleRow: Record<string, unknown>): HeaderMapping
     categoryKey: findMatch(ALIASES.category) || 'Category',
     subcategoryKey: findMatch(ALIASES.subcategory) || 'Subcategory',
     noteKey: findMatch(ALIASES.note) || 'Note',
+    descriptionKey: findMatch(ALIASES.description) || 'Description',
     typeKey: typeKey || 'Income/Expense',
     amountKey,
   };

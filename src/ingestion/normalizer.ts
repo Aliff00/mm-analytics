@@ -57,7 +57,11 @@ export function normalizeRow(
   const rawCategory = sanitizeText(row[mapping.categoryKey]) || 'Uncategorized';
   const categoryInfo = extractCategoryInfo(rawCategory);
   const subcategory = sanitizeText(row[mapping.subcategoryKey]);
-  const note = sanitizeText(row[mapping.noteKey] || row.Description);
+  const rawNote = sanitizeText(row[mapping.noteKey]);
+  const description = sanitizeText(
+    (mapping.descriptionKey ? row[mapping.descriptionKey] : undefined) ?? row.Description
+  );
+  const note = rawNote || description;
 
   const hash = generateTransactionHashSync({
     date: parsedDate.dateStr,
@@ -83,6 +87,7 @@ export function normalizeRow(
     categoryEmoji: categoryInfo.emoji,
     subcategory,
     note,
+    description: description || undefined,
     type,
     transferDirection,
     amount,
