@@ -1,16 +1,7 @@
-import React, { useMemo } from 'react';
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Cell,
-} from 'recharts';
+import React, { useMemo, useState } from 'react';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { CategorySummary } from '@/core/types/analytics';
-import { formatCurrency, formatCompactCurrency } from '@/core/utils/currency';
+import { formatCurrency } from '@/core/utils/currency';
 import { BarChart3, ArrowLeft, Layers, X } from 'lucide-react';
 
 interface CategoryBreakdownProps {
@@ -21,13 +12,12 @@ interface CategoryBreakdownProps {
   onSelectSubcategory: (category: string, subcategory: string | null) => void;
 }
 
-interface BarDatum {
+interface BarItem {
   name: string;
   label: string;
   amount: number;
   percentage: number;
   count: number;
-  valueLabel: string;
   color: string;
 }
 
@@ -58,6 +48,12 @@ export function CategoryBreakdown({
   onSelectCategory,
   onSelectSubcategory,
 }: CategoryBreakdownProps) {
+  const [hoveredItem, setHoveredItem] = useState<{
+    item: BarItem;
+    x: number;
+    y: number;
+  } | null>(null);
+
   const activeParent = useMemo(() => {
     if (!selectedCategory) return null;
     return categories.find((c) => c.category === selectedCategory) || null;
@@ -65,77 +61,44 @@ export function CategoryBreakdown({
 
   const isDrilledDown = Boolean(activeParent);
 
-  const chartData: BarDatum[] = useMemo(() => {
+  const barItems: BarItem[] = useMemo(() => {
     if (activeParent) {
       return activeParent.subcategories.map((sub, idx) => ({
         name: sub.name,
-        label: sub.name.length > 18 ? `${sub.name.slice(0, 17)}…` : sub.name,
+        label: sub.name,
         amount: sub.amount,
         percentage: sub.percentage,
         count: sub.count,
-        valueLabel: `${formatCompactCurrency(sub.amount)} · ${sub.percentage}%`,
         color: SUBCATEGORY_PALETTE[idx % SUBCATEGORY_PALETTE.length],
       }));
     }
 
-    return categories.map((cat, idx) => {
-      const prefix = cat.categoryEmoji ? `${cat.categoryEmoji} ` : '';
-      const rawLabel = `${prefix}${cat.category}`;
-      return {
-        name: cat.category,
-        label: rawLabel.length > 20 ? `${rawLabel.slice(0, 19)}…` : rawLabel,
-        amount: cat.amount,
-        percentage: cat.percentage,
-        count: cat.count,
-        valueLabel: `${formatCompactCurrency(cat.amount)} · ${cat.percentage}%`,
-        color: CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length],
-      };
-    });
+    return categories.map((cat, idx) => ({
+      name: cat.category,
+      label: cat.categoryEmoji ? `${cat.categoryEmoji} ${cat.category}` : cat.category,
+      amount: cat.amount,
+      percentage: cat.percentage,
+      count: cat.count,
+      color: CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length],
+    }));
   }, [categories, activeParent]);
 
-  const handleBarClick = (data: BarDatum) => {
-    if (!data?.name) return;
+  const maxAmount = useMemo(() => {
+    if (barItems.length === 0) return 1;
+    return Math.max(...barItems.map((i) => i.amount), 1);
+  }, [barItems]);
 
+  const handleBarClick = (item: BarItem) => {
     if (!isDrilledDown) {
-      onSelectCategory(data.name);
+      onSelectCategory(item.name);
+      setHoveredItem(null);
     } else if (activeParent) {
-      if (selectedSubcategory === data.name) {
+      if (selectedSubcategory === item.name) {
         onSelectSubcategory(activeParent.category, null);
       } else {
-        onSelectSubcategory(activeParent.category, data.name);
+        onSelectSubcategory(activeParent.category, item.name);
       }
     }
-  };
-
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const item: BarDatum = payload[0].payload;
-      return (
-        <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-lg p-3 shadow-2xl text-xs space-y-1.5 min-w-[185px]">
-          <div className="flex items-center gap-2 font-semibold text-slate-100">
-            <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: item.color }}
-            />
-            <span className="truncate">{item.name}</span>
-          </div>
-          <div className="flex items-center justify-between text-slate-300">
-            <span>Spend:</span>
-            <span className="font-mono font-semibold text-slate-100">
-              {formatCurrency(item.amount)}
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-slate-400">
-            <span>Share:</span>
-            <span className="font-mono">{item.percentage}% ({item.count} items)</span>
-          </div>
-          <div className="text-[10px] text-sky-400 pt-1 border-t border-slate-800">
-            {isDrilledDown ? 'Click bar to filter ledger' : 'Click bar to drill down & filter'}
-          </div>
-        </div>
-      );
-    }
-    return null;
   };
 
   if (!categories || categories.length === 0) {
@@ -147,11 +110,9 @@ export function CategoryBreakdown({
     );
   }
 
-  const chartHeight = Math.max(150, chartData.length * 34);
-
   return (
-    <Card className="h-full flex flex-col min-h-0 p-4">
-      <CardHeader className="shrink-0 pb-2 mb-2">
+    <Card className="h-full flex flex-col min-h-0 p-4 relative">
+      <CardHeader className="shrink-0 pb-2.5 mb-2.5">
         <div className="min-w-0">
           {isDrilledDown && activeParent ? (
             <div className="flex items-center gap-2 min-w-0">
@@ -188,77 +149,96 @@ export function CategoryBreakdown({
             </button>
           ) : (
             <span className="text-xs font-mono text-slate-400 font-medium">
-              {categories.length} cats
+              {categories.length}
             </span>
           )}
         </div>
       </CardHeader>
 
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-        <div style={{ height: `${chartHeight}px`, width: '100%' }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={chartData}
-              layout="vertical"
-              margin={{ top: 4, right: 12, left: 4, bottom: 4 }}
-              barCategoryGap="24%"
-            >
-              <XAxis type="number" hide />
-              <YAxis
-                type="category"
-                dataKey="label"
-                width={128}
-                tickLine={false}
-                axisLine={false}
-                tick={({ x, y, payload }) => (
-                  <text
-                    x={x}
-                    y={y}
-                    dy={4}
-                    textAnchor="end"
-                    fill="#e2e8f0"
-                    fontSize={11}
-                    fontWeight={500}
-                  >
-                    {payload.value}
-                  </text>
-                )}
-              />
-              <Tooltip
-                content={<CustomTooltip />}
-                cursor={{ fill: 'rgba(148, 163, 184, 0.06)', radius: 6 }}
-                offset={18}
-                allowEscapeViewBox={{ x: true, y: true }}
-                wrapperStyle={{ pointerEvents: 'none', zIndex: 50 }}
-              />
-              <Bar
-                dataKey="amount"
-                barSize={15}
-                radius={[6, 6, 6, 6]}
-                background={{ fill: '#0f172a', radius: 6 }}
-                className="cursor-pointer"
-                onClick={(entry) => handleBarClick(entry as unknown as BarDatum)}
-                isAnimationActive={false}
-              >
-                {chartData.map((entry) => {
-                  const isSubSelected = isDrilledDown && selectedSubcategory === entry.name;
-                  const isSubDimmed = Boolean(isDrilledDown && selectedSubcategory && !isSubSelected);
+      <div
+        className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2"
+        onMouseLeave={() => setHoveredItem(null)}
+      >
+        {barItems.map((item) => {
+          const widthPct = Math.max(3, (item.amount / maxAmount) * 100);
+          const isSubSelected = isDrilledDown && selectedSubcategory === item.name;
+          const isSubDimmed = Boolean(isDrilledDown && selectedSubcategory && !isSubSelected);
 
-                  return (
-                    <Cell
-                      key={entry.name}
-                      fill={entry.color}
-                      fillOpacity={isSubDimmed ? 0.25 : 0.92}
-                      stroke={isSubSelected ? '#f8fafc' : 'none'}
-                      strokeWidth={isSubSelected ? 1.5 : 0}
-                    />
-                  );
-                })}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+          return (
+            <button
+              key={item.name}
+              type="button"
+              onClick={() => handleBarClick(item)}
+              onMouseMove={(e) => {
+                setHoveredItem({
+                  item,
+                  x: e.clientX,
+                  y: e.clientY,
+                });
+              }}
+              onMouseLeave={() => setHoveredItem(null)}
+              className={`group relative w-full h-8 rounded-lg bg-slate-950/80 border overflow-hidden text-left transition-all flex items-center ${
+                isSubSelected
+                  ? 'border-slate-200/80 ring-1 ring-slate-200/40'
+                  : isSubDimmed
+                  ? 'border-slate-800/60 opacity-35 hover:opacity-75'
+                  : 'border-slate-800/90 hover:border-slate-700'
+              }`}
+            >
+              {/* Proportional Filled Bar */}
+              <div
+                className="absolute inset-y-0 left-0 rounded-lg transition-all duration-300"
+                style={{
+                  width: `${widthPct}%`,
+                  backgroundColor: `${item.color}30`,
+                  borderRight: `2px solid ${item.color}`,
+                }}
+              />
+
+              {/* Label Inside Bar */}
+              <div className="relative z-10 w-full px-3 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-100 truncate">
+                  {item.label}
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
+
+      {/* Floating Non-Blocking Tooltip */}
+      {hoveredItem && (
+        <div
+          className="fixed z-50 pointer-events-none bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-lg p-3 shadow-2xl text-xs space-y-1.5 min-w-[185px]"
+          style={{
+            left: typeof window !== 'undefined' ? Math.min(hoveredItem.x + 18, window.innerWidth - 210) : hoveredItem.x + 18,
+            top: typeof window !== 'undefined' ? Math.min(hoveredItem.y + 18, window.innerHeight - 130) : hoveredItem.y + 18,
+          }}
+        >
+          <div className="flex items-center gap-2 font-semibold text-slate-100">
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0"
+              style={{ backgroundColor: hoveredItem.item.color }}
+            />
+            <span className="truncate">{hoveredItem.item.name}</span>
+          </div>
+          <div className="flex items-center justify-between text-slate-300">
+            <span>Spend:</span>
+            <span className="font-mono font-semibold text-slate-100">
+              {formatCurrency(hoveredItem.item.amount)}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-slate-400">
+            <span>Share:</span>
+            <span className="font-mono">
+              {hoveredItem.item.percentage}% ({hoveredItem.item.count} items)
+            </span>
+          </div>
+          <div className="text-[10px] text-sky-400 pt-1 border-t border-slate-800">
+            {isDrilledDown ? 'Click bar to filter ledger' : 'Click bar to drill down & filter'}
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
