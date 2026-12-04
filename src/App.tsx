@@ -7,7 +7,6 @@ import { KpiStrip } from '@/components/dashboard/kpi-strip';
 import { TrajectoryChart } from '@/components/dashboard/trajectory-chart';
 import { CategoryBreakdown } from '@/components/dashboard/category-breakdown';
 import { LedgerTable } from '@/components/ledger/ledger-table';
-import { BudgetModal } from '@/components/settings/budget-modal';
 import { DriveSyncModal } from '@/components/settings/drive-sync-modal';
 import { IngestionBatchResult } from '@/core/types/ledger';
 import { loadSampleData } from '@/storage/sample-data';
@@ -20,7 +19,6 @@ import {
   Database,
   Calendar,
   ChevronDown,
-  SlidersHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -31,16 +29,14 @@ export function App() {
     availableMonths,
     activeMonth,
     setActiveMonth,
-    activeBudget,
-    setMonthlyBudget,
     cashFlow,
     burnRate,
+    carriedForward,
     trajectory,
     categoryTree,
     isEmpty,
   } = useLedger();
 
-  const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [isDriveModalOpen, setIsDriveModalOpen] = useState(false);
   const [importResult, setImportResult] = useState<IngestionBatchResult | null>(null);
 
@@ -167,18 +163,6 @@ export function App() {
                   <span className="font-semibold text-slate-200">{monthTransactions.length}</span> transactions recorded
                 </div>
               </div>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsBudgetModalOpen(true)}
-                  className="text-xs"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 mr-1.5" />
-                  <span>Budget Settings</span>
-                </Button>
-              </div>
             </div>
 
             {/* Top KPI Metrics Strip */}
@@ -186,7 +170,7 @@ export function App() {
               <KpiStrip
                 cashFlow={cashFlow}
                 burnRate={burnRate}
-                onEditBudget={() => setIsBudgetModalOpen(true)}
+                carriedForward={carriedForward}
               />
             </div>
 
@@ -232,13 +216,6 @@ export function App() {
       )}
 
       {/* Modals */}
-      <BudgetModal
-        isOpen={isBudgetModalOpen}
-        onClose={() => setIsBudgetModalOpen(false)}
-        config={activeBudget}
-        onSave={setMonthlyBudget}
-      />
-
       <DriveSyncModal
         isOpen={isDriveModalOpen}
         onClose={() => setIsDriveModalOpen(false)}

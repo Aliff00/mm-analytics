@@ -42,15 +42,17 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
               {item.isPastOrToday ? formatCurrency(item.actualCumulativeSpend) : '—'}
             </span>
           </div>
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block" />
-              Ideal Linear Target:
-            </span>
-            <span className="font-mono text-slate-300">
-              {formatCurrency(item.idealLinearSpend)}
-            </span>
-          </div>
+          {item.benchmarkAvgSpend !== undefined && (
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block" />
+                Past Months Avg:
+              </span>
+              <span className="font-mono text-slate-300">
+                {formatCurrency(item.benchmarkAvgSpend)}
+              </span>
+            </div>
+          )}
           {!item.isPastOrToday && (
             <div className="flex items-center justify-between text-indigo-400">
               <span className="flex items-center gap-1.5">
@@ -77,7 +79,7 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
             Cumulative Spend Trajectory (Days 1–31)
           </CardTitle>
           <p className="text-xs text-slate-400 mt-0.5">
-            Real cumulative spend vs. ideal straight-line budget ceiling
+            Cumulative daily spend vs. your past months average
           </p>
         </div>
         <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium">
@@ -87,7 +89,7 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-500" />
-            <span>Ideal Linear Burn</span>
+            <span>Past Avg</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-0.5 border-t-2 border-dashed border-indigo-400" />
@@ -120,10 +122,10 @@ export function TrajectoryChart({ data, totalBudget }: TrajectoryChartProps) {
             />
             <Tooltip content={<CustomTooltip />} />
 
-            {/* Ideal Linear Burn Line */}
+            {/* Past Months Average Curve */}
             <Line
-              type="linear"
-              dataKey="idealLinearSpend"
+              type="monotone"
+              dataKey="benchmarkAvgSpend"
               stroke="#64748b"
               strokeWidth={1.5}
               strokeDasharray="4 4"

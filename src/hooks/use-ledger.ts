@@ -72,18 +72,36 @@ export function useLedger() {
     );
   }, [monthTransactions, activeMonth, activeBudget.totalBudgetLimit]);
 
-  const trajectory = useMemo(() => {
-    const pastTransactions = allTransactions.filter(t => {
+  const pastTransactions = useMemo(() => {
+    return allTransactions.filter(t => {
       const ym = `${t.year}-${String(t.month).padStart(2, '0')}`;
       return ym < activeMonth;
     });
+  }, [allTransactions, activeMonth]);
+
+  const trajectory = useMemo(() => {
     return buildTrajectorySeries(
       monthTransactions,
       activeMonth,
       activeBudget.totalBudgetLimit,
       pastTransactions
     );
-  }, [monthTransactions, activeMonth, activeBudget.totalBudgetLimit, allTransactions]);
+  }, [monthTransactions, activeMonth, activeBudget.totalBudgetLimit, pastTransactions]);
+
+  const carriedForward = useMemo(() => {
+    let net = 0;
+    for (const t of pastTransactions) {
+      if (t.isTransfer) continue;
+      if (t.type === 'income') net += t.amount;
+      else if (t.type === 'expense') net -= t.amount;
+    }
+    const endingBalance = net + cashFlow.netCashFlow;
+    return {
+      previousBalance: parseFloat(net.toFixed(2)),
+      endingBalance: parseFloat(endingBalance.toFixed(2)),
+      hasPriorMonths: pastTransactions.length > 0,
+    };
+  }, [pastTransactions, cashFlow.netCashFlow]);
 
   const categoryTree = useMemo(() => {
     return buildCategoryTree(monthTransactions, 'expense');
@@ -108,6 +126,7 @@ export function useLedger() {
     setMonthlyBudget,
     cashFlow,
     burnRate,
+    carriedForward,
     trajectory,
     categoryTree,
     isEmpty: allTransactions.length === 0,
