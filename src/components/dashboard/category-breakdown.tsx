@@ -177,21 +177,21 @@ export function CategoryBreakdown({
                 });
               }}
               onMouseLeave={() => setHoveredItem(null)}
-              className={`group relative w-full h-8 rounded-lg bg-slate-950/80 border overflow-hidden text-left transition-all flex items-center ${
-                isSubSelected
-                  ? 'border-slate-200/80 ring-1 ring-slate-200/40'
-                  : isSubDimmed
-                  ? 'border-slate-800/60 opacity-35 hover:opacity-75'
-                  : 'border-slate-800/90 hover:border-slate-700'
+              className={`group relative w-full h-8 rounded-lg overflow-hidden text-left transition-all flex items-center bg-transparent ${
+                isSubDimmed
+                  ? 'opacity-35 hover:opacity-75'
+                  : 'hover:bg-slate-800/25'
               }`}
             >
-              {/* Proportional Filled Bar */}
+              {/* Proportional Colored Bar Only (no dark track) */}
               <div
-                className="absolute inset-y-0 left-0 rounded-lg transition-all duration-300"
+                className={`absolute inset-y-0 left-0 rounded-lg transition-all duration-300 ${
+                  isSubSelected ? 'ring-1 ring-slate-200/80' : ''
+                }`}
                 style={{
                   width: `${widthPct}%`,
-                  backgroundColor: `${item.color}30`,
-                  borderRight: `2px solid ${item.color}`,
+                  backgroundColor: `${item.color}38`,
+                  border: `1px solid ${item.color}70`,
                 }}
               />
 
